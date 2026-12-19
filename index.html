@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaditya Kapoor · Writer, Director, Recovering Lawyer</title>
+<meta name="description" content="Aaditya Kapoor writes and directs brand films, social content and audio drama. Ex-lawyer, musician, slam poet, professional devil's advocate.">
+<meta property="og:title" content="Aaditya Kapoor · Writer. Director. Recovering lawyer.">
+<meta property="og:description" content="Films, audio and copy for Tetr, Kuku FM and Arré Voice. 100+ projects in, still nervous on draft one.">
+<meta property="og:image" content="img/aadi.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23E5432F'/><text x='50' y='69' font-size='54' text-anchor='middle' fill='%23FFF8EC' font-family='Georgia' font-style='italic'>a</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFF8EC;--card:#F7EDDA;--ink:#1B2233;--soft:#535a68;--line:#E6DAC4;
+  --red:#E5432F;--sage:#2F9A70;--sun:#FFD25E;--pink:#FFC9C0;--sky:#BFE3FF;
+  --serif:Fraunces,Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--hand:Caveat,cursive;
+  --w:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 32px}
+section{padding:110px 0;position:relative}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.hand{font-family:var(--hand);font-size:27px;line-height:1;color:var(--red)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:.98;font-variation-settings:"SOFT" 60,"WONK" 1}
+h1{font-size:clamp(54px,8.4vw,112px)}
+h2{font-size:clamp(40px,5.6vw,72px)}
+h3{font-size:26px;line-height:1.1}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--red)}
+.hl{background:linear-gradient(transparent 58%,var(--sun) 58%,var(--sun) 92%,transparent 92%);padding:0 .08em}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:500;font-size:15px;padding:15px 24px;border-radius:999px;transition:transform .2s,background .2s,box-shadow .2s;box-shadow:0 0 0 var(--red)}
+.btn:hover{background:var(--red);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--sun)}
+.sec-head{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end;margin-bottom:56px}
+.sec-head p{color:var(--soft);font-size:17px}
+.sec-head h2{margin-top:14px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,248,236,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+.logo{font-family:var(--serif);font-size:26px;font-style:italic;text-decoration:none;font-weight:500}
+.logo b{color:var(--red)}
+nav ul{display:flex;gap:30px;list-style:none}
+nav ul a{text-decoration:none;font-size:14px;color:var(--soft)}
+nav ul a:hover{color:var(--red)}
+nav .btn{padding:10px 18px;font-size:14px}
+
+/* hero */
+.hero{padding:70px 0 80px;overflow:hidden}
+.hero .wrap.top{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero .sub{font-size:19px;color:var(--soft);max-width:500px;margin:26px 0 12px}
+.hero .aside{font-family:var(--hand);font-size:24px;color:var(--ink);max-width:470px;margin-bottom:30px;line-height:1.15}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.portrait{position:relative;justify-self:center;width:100%;max-width:430px}
+.portrait .ph{aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 50% 50% 45%;overflow:hidden;background:var(--sky);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--red)}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.sticker{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.06em;background:var(--paper);border:1.5px solid var(--ink);padding:9px 13px;border-radius:999px;white-space:nowrap;cursor:help}
+.sticker .tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:220px;white-space:normal;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:13px;letter-spacing:0;padding:10px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.sticker:hover .tip,.sticker:focus .tip{opacity:1}
+.s1{top:6%;left:-10%;transform:rotate(-6deg);background:var(--sun)}
+.s2{bottom:12%;right:-8%;transform:rotate(5deg)}
+.s3{bottom:-2%;left:4%;transform:rotate(-3deg);background:var(--pink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:70px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.stat{padding:22px 20px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:40px;line-height:1}
+.stat span{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+.stat s{color:var(--red)}
+
+/* marquee */
+.marquee{background:var(--red);color:var(--paper);overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:0 -20px;border-block:2px solid var(--ink)}
+.marquee .track{display:inline-flex;gap:34px;padding:14px 0;animation:scroll 40s linear infinite;font-family:var(--serif);font-style:italic;font-size:30px}
+.marquee .track i{font-style:normal;color:var(--sun)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* signature work */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+.card{grid-column:span 2;text-decoration:none;display:flex;flex-direction:column}
+.card.wide{grid-column:span 4}
+.card.half{grid-column:span 3}
+.thumb{position:relative;aspect-ratio:4/3;border-radius:18px;border:1.5px solid var(--ink);overflow:hidden;padding:24px;display:flex;align-items:flex-end;transition:transform .25s,box-shadow .25s}
+.card.wide .thumb{aspect-ratio:auto;height:360px}
+.card:hover .thumb{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.thumb .big{font-family:var(--serif);font-size:clamp(30px,3.6vw,54px);line-height:.95;font-weight:500;position:relative}
+.thumb .big em{font-style:italic;font-weight:400}
+.thumb .go{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.card:hover .go{background:var(--ink);color:var(--paper)}
+.k1{background:radial-gradient(circle at 80% 20%,var(--sun),transparent 45%),linear-gradient(135deg,#ffd9cf,#fff1c7)}
+.k2{background:repeating-linear-gradient(90deg,#d8ecff 0 44px,#eef7ff 44px 88px)}
+.k3{background:var(--red);color:var(--paper)}
+.k4{background:radial-gradient(circle at 30% 70%,#c6f0da,#f2fbe9 60%)}
+.k5{background:#4c3c63;color:var(--sun)}
+.meta{padding:16px 4px 0}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage)}
+.meta h3{margin:8px 0 6px}
+.meta p{color:var(--soft);font-size:15px}
+
+/* rest of reel */
+.reel{margin-top:80px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.shelf{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:24px}
+.shelf h4{font-family:var(--serif);font-size:24px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+.shelf h4 small{font-family:var(--mono);font-size:12px;color:var(--soft);font-weight:400}
+.shelf p{font-size:14px;color:var(--soft);margin:6px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;transition:all .15s}
+a.chip:hover{background:var(--sun);border-color:var(--ink)}
+.chip.dir::after{content:" ✳";color:var(--red)}
+.legend{font-size:12px;color:var(--soft);margin-top:14px}
+.legend b{color:var(--red);font-weight:400}
+
+/* audio + writing */
+.ears{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.ear{border-radius:18px;border:1.5px solid var(--ink);padding:30px;background:var(--ink);color:var(--paper);position:relative;overflow:hidden}
+.ear h3{font-size:34px}
+.ear p{color:#c9cbd4;margin:10px 0 20px;max-width:440px}
+.ear .chip{background:transparent;color:var(--paper);border-color:#4a5164}
+.ear a.chip:hover{color:var(--ink)}
+.ear .wave{position:absolute;right:-10px;bottom:-10px;opacity:.25}
+.ear.alt{background:var(--sun);color:var(--ink)}
+.ear.alt p{color:var(--soft)}
+.ear.alt .chip{color:var(--ink);border-color:var(--ink)}
+
+/* story */
+.story{background:var(--card);border-block:1.5px solid var(--ink)}
+.story .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px}
+.story .intro{position:sticky;top:110px;align-self:start}
+.story .intro p{color:var(--soft);margin-top:22px;font-size:17px}
+.quote{margin-top:30px;font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.2;border-left:4px solid var(--red);padding-left:18px}
+.quote small{display:block;font-family:var(--mono);font-style:normal;font-size:12px;color:var(--soft);margin-top:10px}
+.chapters{list-style:none;position:relative;padding-left:40px}
+.chapters::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(var(--ink) 0 6px,transparent 6px 12px)}
+.chapters li{position:relative;padding-bottom:46px}
+.chapters li::before{content:"";position:absolute;left:-40px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.chapters li.hot::before{background:var(--red)}
+.chapters li.next::before{background:var(--sun)}
+.chapters .when{font-family:var(--mono);font-size:12px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
+.chapters h3{margin:6px 0 10px;font-size:30px}
+.chapters p{color:var(--ink);max-width:560px}
+.chapters .note{display:inline-block;margin-top:12px;font-family:var(--hand);font-size:22px;color:var(--red);transform:rotate(-1deg)}
+
+/* listen */
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.player{border:1.5px solid var(--ink);border-radius:18px;padding:26px;background:#fff;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.disc{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,var(--paper) 0 9px,var(--ink) 10px 13px,var(--red) 14px 100%);border:2px solid var(--ink);position:relative;cursor:pointer}
+.disc::after{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(255,255,255,.4)}
+.player.playing .disc{animation:spin 3s linear infinite}
+.player.alt .disc{background:radial-gradient(circle,var(--paper) 0 9px,var(--ink) 10px 13px,var(--sage) 14px 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.player h3{font-size:24px}
+.player p{font-size:14px;color:var(--soft);margin:4px 0 12px}
+.ctrl{display:flex;align-items:center;gap:12px}
+.play{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:var(--sun);cursor:pointer;font-size:14px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+.player .soon{font-family:var(--mono);font-size:12px;color:var(--soft)}
+.player .more{font-size:13px;margin-top:10px;display:inline-block}
+
+/* exhibits */
+.exhibits{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ex{background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:20px 20px 22px;display:flex;flex-direction:column;min-height:220px;transition:transform .25s,box-shadow .25s}
+.ex:nth-child(3n){transform:rotate(-1deg)}
+.ex:nth-child(4n+1){transform:rotate(.8deg)}
+.ex:hover{transform:rotate(0) translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.ex .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.ex .fig{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1;margin:14px 0 10px;font-variation-settings:"SOFT" 80,"WONK" 1}
+.ex p{font-size:14.5px;color:var(--soft);margin-top:auto}
+.ex.big{grid-column:span 2;background:var(--ink);color:var(--paper)}
+.ex.big p{color:#c9cbd4}
+.ex.big .fig{font-size:46px}
+.ex.y{background:var(--sun)}
+.ex.p{background:var(--pink)}
+.ex.s{background:#d4f2e3}
+.ex.y p,.ex.p p,.ex.s p{color:var(--ink)}
+
+/* testimony */
+.testimony{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:70px}
+.bubble{background:#fff;border:1.5px solid var(--ink);border-radius:20px 20px 20px 4px;padding:18px 18px 16px;font-size:15px;position:relative}
+.bubble small{display:block;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.05em;text-transform:uppercase}
+.ruling{margin-top:22px;font-family:var(--hand);font-size:26px;color:var(--red)}
+
+/* favourites */
+.faves{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.shelf2{border-top:2px solid var(--ink);padding-top:16px}
+.shelf2 .label{color:var(--sage)}
+.shelf2 ul{list-style:none;margin-top:12px}
+.shelf2 li{font-family:var(--serif);font-size:22px;line-height:1.25;padding:6px 0;border-bottom:1px dashed var(--line)}
+.shelf2 li small{display:block;font-family:var(--sans);font-size:13px;color:var(--soft)}
+
+/* polaroids */
+.fan{display:flex;justify-content:center;align-items:flex-end;margin-top:30px;padding:30px 0 10px;min-height:380px}
+.pol{width:210px;background:#fff;padding:12px 12px 14px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(27,34,51,.14);margin:0 -14px;transition:transform .3s;position:relative}
+.pol:hover{transform:translateY(-18px) rotate(0) scale(1.04)!important;z-index:5}
+.pol .img{aspect-ratio:4/5;background:repeating-linear-gradient(-45deg,var(--card) 0 10px,#fff4e0 10px 20px);display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:11px;color:var(--soft);padding:12px;overflow:hidden}
+.pol .img img{width:100%;height:100%;object-fit:cover}
+.pol figcaption{font-family:var(--hand);font-size:22px;text-align:center;margin-top:8px}
+.pol:nth-child(1){transform:rotate(-12deg) translateY(30px)}
+.pol:nth-child(2){transform:rotate(-7deg) translateY(10px)}
+.pol:nth-child(3){transform:rotate(-2deg)}
+.pol:nth-child(4){transform:rotate(3deg) translateY(-6px);z-index:2}
+.pol:nth-child(5){transform:rotate(7deg) translateY(10px)}
+.pol:nth-child(6){transform:rotate(12deg) translateY(30px)}
+
+/* footer */
+footer{background:var(--ink);color:var(--paper);padding:110px 0 40px;position:relative;overflow:hidden}
+footer h2{max-width:900px}
+footer h2 em{color:var(--sun)}
+.say{display:inline-flex;align-items:center;gap:14px;margin-top:40px;font-family:var(--serif);font-size:clamp(34px,5.4vw,72px);text-decoration:none;font-style:italic;color:var(--paper);border-bottom:3px solid var(--red);line-height:1.1}
+.say:hover{color:var(--sun)}
+footer .under{color:#aeb2be;margin:14px 0 34px;max-width:520px}
+.foot{display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:14px}
+.foot a{text-decoration:none;color:#e2e3e8}
+.foot a:hover{color:var(--sun)}
+.fine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #2f3647;margin-top:70px;padding-top:22px;font-size:13px;color:#8d93a3}
+
+.rv{opacity:var(--o,0);transform:translateY(18px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.marquee .track,.player.playing .disc{animation:none}}
+
+@media (max-width:980px){
+  nav ul{display:none}
+  section{padding:80px 0}
+  .wrap{padding:0 22px}
+  .hero .wrap.top,.sec-head,.story .wrap,.ears{grid-template-columns:1fr}
+  .portrait{max-width:340px;margin-top:20px}
+  .s1{left:-4%}.s2{right:-2%}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .grid{grid-template-columns:1fr}
+  .card,.card.wide,.card.half{grid-column:auto}
+  .card.wide .thumb{height:280px}
+  .reel,.players{grid-template-columns:1fr}
+  .story .intro{position:static}
+  .exhibits,.testimony,.faves{grid-template-columns:1fr 1fr}
+  .fan{flex-wrap:wrap;gap:18px;min-height:0}
+  .pol{margin:0;width:44%}
+  .pol:nth-child(n){transform:rotate(-2deg)}
+  .pol:nth-child(even){transform:rotate(2deg)}
+}
+@media (max-width:560px){.exhibits,.testimony,.faves{grid-template-columns:1fr}.ex.big,.ex[style]{grid-column:auto!important}.player{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">aaditya<b>.</b></a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#listen">Listen</a></li>
+      <li><a href="#evidence">Off duty</a></li>
+    </ul>
+    <a class="btn" href="mailto:mail.aadityak@gmail.com?subject=Hi%20Aadi">Say hi →</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap top">
+    <div>
+      <span class="hand">hi, I'm Aadi.</span>
+      <h1 style="margin-top:12px">Writer. Director. <em>Recovering</em> lawyer.</h1>
+      <p class="sub">Films, audio and copy for Tetr, Kuku FM and Arré Voice. 100+ projects in, still nervous on draft one.</p>
+      <p class="aside">Also the best in any room at completely pointless observations. No practical value. Still the best.</p>
+      <div class="ctas">
+        <a class="btn" href="mailto:mail.aadityak@gmail.com?subject=Hi%20Aadi">Say hi →</a>
+        <a class="btn ghost" href="#work">See the work ↓</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="ph"><img src="img/aadi.jpg" alt="Aaditya Kapoor at a desk, glancing sideways with a half smile"></div>
+      <span class="sticker s1" tabindex="0">3 countries · 0 boarding passes<span class="tip">Content from India, Ghana and Dubai. Curated from one desk.</span></span>
+      <span class="sticker s2" tabindex="0">objection: overruled<span class="tip">Five years of law school. The arguing stayed, the court didn't.</span></span>
+      <span class="sticker s3" tabindex="0">♫ plays guitar<span class="tip">Taught it to kids. Wrote songs on it for someone. Scroll to Listen.</span></span>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="stat"><b>100+</b><span>projects in 11 months at Tetr</span></div>
+      <div class="stat"><b>100K → 400K</b><span>audience, across channels</span></div>
+      <div class="stat"><b>Millions</b><span>of listens on Kuku FM audio shows</span></div>
+      <div class="stat"><b>4</b><span>careers <s>conquered</s> attempted</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>brand films</span><i>✳</i><span>scripts</span><i>✳</i><span>audio drama</span><i>✳</i><span>social</span><i>✳</i><span>copy</span><i>✳</i><span>direction</span><i>✳</i><span>songs</span><i>✳</i><span>slam poetry</span><i>✳</i><span>unsolicited opinions</span><i>✳</i>
+  <span>brand films</span><i>✳</i><span>scripts</span><i>✳</i><span>audio drama</span><i>✳</i><span>social</span><i>✳</i><span>copy</span><i>✳</i><span>direction</span><i>✳</i><span>songs</span><i>✳</i><span>slam poetry</span><i>✳</i><span>unsolicited opinions</span><i>✳</i>
+</div></div>
+
+<!-- WORK -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="label">01 · Signature work</span><h2>It's all about the <em>views</em>, isn't it?</h2></div>
+      <p>Five that say the most. Click any of them; they're real, and so are the view counts.</p>
+    </div>
+    <div class="grid">
+      <a class="card wide rv" href="https://drive.google.com/file/d/1iPUwhqAAKsIb8j6OrHwjarPUVjOcpP-a/view" target="_blank" rel="noopener">
+        <div class="thumb k1"><span class="go">watch ↗</span><span class="big">Two kids imagine<br>a college.<br><em>It's real.</em></span></div>
+        <div class="meta"><span class="tag">Brand film · Writer + Assistant Director</span><h3>Two Kids Imagine a College. It's Real.</h3><p>Tetr's big-budget film. Turns out the dream had an admissions page.</p></div>
+      </a>
+      <a class="card rv" href="https://www.instagram.com/reel/DUqOp4eD7SL/" target="_blank" rel="noopener">
+        <div class="thumb k3"><span class="go">watch ↗</span><span class="big">600K<br><em>rode along.</em></span></div>
+        <div class="meta"><span class="tag">First-person film · Writer + Director</span><h3>A Student's Internship at the F1 Grand Prix</h3><p>Backstage at the season finale, full throttle.</p></div>
+      </a>
+      <a class="card rv" href="https://www.instagram.com/reel/DOtZG_2k__1/" target="_blank" rel="noopener">
+        <div class="thumb k2"><span class="go">watch ↗</span><span class="big">Virat<br>× Babar</span></div>
+        <div class="meta"><span class="tag">Vox pop · Writer · 8BP</span><h3>Selling a Virat-Babar Tee at India vs Pakistan</h3><p>One shirt, two captains, zero fistfights. The crowd chose unity, which surprised everyone. Including us.</p></div>
+      </a>
+      <a class="card rv" href="https://www.instagram.com/reel/DZhrGZGzegA/" target="_blank" rel="noopener">
+        <div class="thumb k4"><span class="go">watch ↗</span><span class="big">Main<br>character<br><em>energy.</em></span></div>
+        <div class="meta"><span class="tag">Profile · Writer + Director</span><h3>Allan's Origin Story, From Day One to Main Character</h3><p>The easiest energy I've ever had to point a camera at.</p></div>
+      </a>
+      <a class="card rv" href="https://www.instagram.com/reel/DWEdlL4TWyj/" target="_blank" rel="noopener">
+        <div class="thumb k5"><span class="go">watch ↗</span><span class="big">Good enough<br>to eat.<br><em>Please don't.</em></span></div>
+        <div class="meta"><span class="tag">Brand story · Writer</span><h3>Skin Gourmet: Ghana's Edible Skincare Brand</h3><p>Built on $45 and a problem nobody had solved.</p></div>
+      </a>
+    </div>
+
+    <div class="reel">
+      <div class="shelf rv">
+        <h4>Campus & culture <small>12</small></h4>
+        <p>Orientations, workshops and field trips, turned into things people actually finished watching.</p>
+        <div class="chips">
+          <a class="chip dir" href="https://www.instagram.com/reel/DVTbIfHkVhN/" target="_blank" rel="noopener">Mystery Rooms</a>
+          <a class="chip dir" href="https://www.instagram.com/reel/DU0jIbmDCAx/" target="_blank" rel="noopener">IIT Delhi Mela</a>
+          <a class="chip dir" href="https://www.instagram.com/reel/DTx19TPDyCD/" target="_blank" rel="noopener">India Orientation</a>
+          <a class="chip" href="https://www.instagram.com/reel/DUQrgEmDNAc/" target="_blank" rel="noopener">Ghana Orientation</a>
+          <a class="chip" href="https://www.instagram.com/reel/DU8k-BaEjk4/" target="_blank" rel="noopener">Desert Safari</a>
+          <a class="chip" href="https://www.instagram.com/reel/DXZYmkuE3e2/" target="_blank" rel="noopener">Beadmaking Workshop</a>
+          <a class="chip" href="https://www.instagram.com/reel/DY4WF73TrAz/" target="_blank" rel="noopener">Accra History Tour</a>
+          <a class="chip" href="https://docs.google.com/document/d/15G_M8vUGZs0Ys-slGVMX68jIvlfKjh_nZsLseF8K028/edit" target="_blank" rel="noopener">Artforms in Ghana</a>
+          <a class="chip" href="https://www.instagram.com/reel/DXo_nG0EyHe/" target="_blank" rel="noopener">Ghana Food Movement</a>
+          <a class="chip" href="https://www.instagram.com/reel/DZnFQuyT7lP/" target="_blank" rel="noopener">Tetr × Fantasy Coffins</a>
+          <a class="chip" href="https://www.instagram.com/reel/DZSwrNTzy-I/" target="_blank" rel="noopener">ACTT</a>
+          <a class="chip" href="https://www.instagram.com/reel/DXMpeGOE8SP/" target="_blank" rel="noopener">CodeTrain</a>
+        </div>
+      </div>
+      <div class="shelf rv">
+        <h4>Brands & collabs <small>9</small></h4>
+        <p>Google, Coca-Cola, Al Nassr, Brut. They called back.</p>
+        <div class="chips">
+          <a class="chip" href="https://www.instagram.com/reel/DX1i0ZnTQAE/" target="_blank" rel="noopener">Google AI</a>
+          <a class="chip" href="https://www.instagram.com/reel/DWa9KqXk6fr/" target="_blank" rel="noopener">Coca-Cola</a>
+          <a class="chip" href="https://www.instagram.com/reel/DU3S6tNE_3O/" target="_blank" rel="noopener">FairAfric</a>
+          <a class="chip" href="https://www.instagram.com/reel/DUs4oWyjAHN/" target="_blank" rel="noopener">mPharma</a>
+          <a class="chip" href="https://www.instagram.com/reel/DWOwvt8CEmU/" target="_blank" rel="noopener">McKingtorch</a>
+          <a class="chip" href="https://www.instagram.com/reel/DaftTYKTxo3/" target="_blank" rel="noopener">Al Nassr</a>
+          <a class="chip" href="https://www.instagram.com/reel/DRpBylrE-kd/" target="_blank" rel="noopener">Emirates Challenge</a>
+          <a class="chip" href="https://docs.google.com/document/d/1v47QU3rWWlJvSYBFaDK78eAfwLaAcY-7I2-Hwdy4NR0/edit" target="_blank" rel="noopener">Tetr × VVVIP Steven</a>
+          <a class="chip" href="https://docs.google.com/document/d/12T1PrhWYqHbDTi1js0gEZuYz5lRgpM_iXQeNEucPa80/edit" target="_blank" rel="noopener">Brut × Tetr script</a>
+        </div>
+      </div>
+      <div class="shelf rv">
+        <h4>Student stories <small>2</small></h4>
+        <p>Other people's big moments, told like they deserve.</p>
+        <div class="chips">
+          <a class="chip" href="https://www.instagram.com/reel/DZFkGqvTkGX/" target="_blank" rel="noopener">Internship Diary: eBay (Javier)</a>
+          <a class="chip" href="https://www.instagram.com/reel/DRT0aaXkZhw/" target="_blank" rel="noopener">Capstone</a>
+        </div>
+        <p class="legend"><b>✳</b> wrote and directed. Everything else: wrote.</p>
+      </div>
+    </div>
+
+    <div class="ears">
+      <div class="ear rv">
+        <span class="label" style="color:var(--sun)">Audio drama</span>
+        <h3 style="margin-top:10px">Millions of listens. Zero visuals to hide behind.</h3>
+        <p>Full-length audio shows and microdramas for Kuku FM, Arré Voice and QuickTV. If you've binged a Hindi audio show on a long commute, there's a fair chance.</p>
+        <div class="chips">
+          <a class="chip" href="https://www.linkedin.com/posts/arre-entertainment_audioshows-arraezvoice-kukufm-activity-7220021659271888898-chPC" target="_blank" rel="noopener">Audio shows ↗</a>
+          <a class="chip" href="https://drive.google.com/drive/folders/1tubgImAbw-nSf2apBm2KcQQHCZJiz34I" target="_blank" rel="noopener">Character guides ↗</a>
+        </div>
+        <svg class="wave" width="320" height="120" viewBox="0 0 320 120" aria-hidden="true"><g fill="#FFD25E"><rect x="0" y="50" width="8" height="20" rx="4"/><rect x="16" y="30" width="8" height="60" rx="4"/><rect x="32" y="10" width="8" height="100" rx="4"/><rect x="48" y="40" width="8" height="40" rx="4"/><rect x="64" y="20" width="8" height="80" rx="4"/><rect x="80" y="45" width="8" height="30" rx="4"/><rect x="96" y="5" width="8" height="110" rx="4"/><rect x="112" y="35" width="8" height="50" rx="4"/><rect x="128" y="25" width="8" height="70" rx="4"/><rect x="144" y="50" width="8" height="20" rx="4"/><rect x="160" y="15" width="8" height="90" rx="4"/><rect x="176" y="40" width="8" height="40" rx="4"/><rect x="192" y="30" width="8" height="60" rx="4"/><rect x="208" y="10" width="8" height="100" rx="4"/><rect x="224" y="45" width="8" height="30" rx="4"/><rect x="240" y="25" width="8" height="70" rx="4"/><rect x="256" y="50" width="8" height="20" rx="4"/><rect x="272" y="20" width="8" height="80" rx="4"/><rect x="288" y="40" width="8" height="40" rx="4"/><rect x="304" y="30" width="8" height="60" rx="4"/></g></svg>
+      </div>
+      <div class="ear alt rv">
+        <span class="label">Copy & concepts</span>
+        <h3 style="margin-top:10px">Briefs nobody sent. Answered anyway.</h3>
+        <p>Spec ads, mock campaigns and creative writing, for when no one's paying and I do it regardless.</p>
+        <div class="chips">
+          <a class="chip" href="https://drive.google.com/drive/folders/1qCDLTnRd7uJY18xsAVMTna0SuHn2aqB6" target="_blank" rel="noopener">Mock campaigns ↗</a>
+          <a class="chip" href="https://drive.google.com/drive/folders/1nSIEbyaTLsByY1mriTbhyta_LE6fP4AB" target="_blank" rel="noopener">Spec ads ↗</a>
+          <a class="chip" href="https://drive.google.com/drive/folders/1XDW1v2fM5s9Vu_Ai0Hk-9wBWqdCDtDMM" target="_blank" rel="noopener">Creative writing ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story" class="story">
+  <div class="wrap">
+    <div class="intro rv">
+      <span class="label">02 · The story</span>
+      <h2>How a lawyer ends up <em>here</em>.</h2>
+      <p>Short version: law fit the skills, not the person. Long version has a pirate in it.</p>
+      <div class="quote">"Life is one big cycle of trial and error."<small>— me, after several errors</small></div>
+    </div>
+    <ol class="chapters">
+      <li class="rv"><span class="when">Allahabad · early years</span><h3>No big ambition. Just music.</h3><p>Grew up in a small town without a grand plan, which I later realised was a little sad. What I did have: a deep need to play music, and a habit of wanting to be good to the people around me. Both stuck.</p></li>
+      <li class="rv"><span class="when">Class 8 onwards</span><h3>Poetry, then prose, then more poetry.</h3><p>Started writing fiction as a kid and never really stopped. School, college, slam stages. Somewhere in there I started watching films like a critic, studying them while I consumed them.</p></li>
+      <li class="rv"><span class="when">2017 – 2023</span><h3>Law, because not science.</h3><p>Good speaker, good writer, attention to detail, an argumentative brain. Law matched the skillset perfectly. It just didn't match me. No music, no writing, nothing creative. Petitions at the Delhi High Court, though, so the arguing got serious.</p><span class="note">the "I'm done" moment: staring at my guitar after work, too tired to pick it up.</span></li>
+      <li class="rv hot"><span class="when">One Piece, episode 1015</span><h3>"Nah bro. I deserve more."</h3><p>I'm a huge One Piece fan. Watching a story about chasing dreams land that hard, I realised that's what creators get to do for people. I wanted in. Creator, creation, impact. So I left.</p></li>
+      <li class="rv"><span class="when">2024 → now</span><h3>Writing for real.</h3><p>Audio shows and microdramas for Kuku FM, Arré Voice and QuickTV. Then Tetr: 100+ projects, brand films, a social audience that went from 100K to 400K, and a lot of scripts written at strange hours.</p></li>
+      <li class="rv next"><span class="when">Next</span><h3>Revelation.</h3><p>A short film I want to write, built from my slam poem of the same name. It's been "almost ready" for a while. Saying it here so I can't back out.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- LISTEN -->
+<section id="listen">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="label">03 · Listen</span><h2>Things I made <em>without</em> a brief.</h2></div>
+      <p>Two clips. One was written for an audience of one. The other made a room cry.</p>
+    </div>
+    <div class="players">
+      <div class="player rv" data-src="audio/song-for-her.mp3">
+        <div class="disc" aria-hidden="true"></div>
+        <div>
+          <span class="label">Original song</span>
+          <h3>Songs I wrote for my girlfriend</h3>
+          <p>Still the only brief I've ever overdelivered on.</p>
+          <div class="ctrl"><button class="play" aria-label="Play">▶</button><div class="bar"><i></i></div></div>
+          <a class="more" href="https://drive.google.com/drive/folders/1tQmEI7zejL_b4U55Qb-Oh0LIe-A9N0Zq" target="_blank" rel="noopener">More of my music ↗</a>
+        </div>
+      </div>
+      <div class="player alt rv" data-src="audio/revelation.mp3">
+        <div class="disc" aria-hidden="true"></div>
+        <div>
+          <span class="label">Slam poetry</span>
+          <h3>Revelation</h3>
+          <p>The poem that made a room cry, and the one the short film is built on.</p>
+          <div class="ctrl"><button class="play" aria-label="Play">▶</button><div class="bar"><i></i></div></div>
+          <a class="more" href="https://drive.google.com/drive/folders/1XDW1v2fM5s9Vu_Ai0Hk-9wBWqdCDtDMM" target="_blank" rel="noopener">Read more of my writing ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVIDENCE -->
+<section id="evidence" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="hand">not in the showreel</span><h2>The parts that didn't make the <em>edit</em>.</h2></div>
+      <p>Ex-lawyer, so it's presented as evidence. The defence would like it on record that none of this was asked for.</p>
+    </div>
+    <div class="exhibits">
+      <div class="ex big rv"><div class="top"><span>Exhibit A</span><span>♫</span></div><div class="fig">Musician before anything else.</div><p>Taught guitar to kids, which is mostly teaching patience with a metronome. Composes his own songs, including a few written for his partner.</p></div>
+      <div class="ex y rv"><div class="top"><span>Exhibit B</span><span>☠</span></div><div class="fig">Read every Goosebumps book.</div><p>Every one. Reader beware, I already know the twist.</p></div>
+      <div class="ex rv"><div class="top"><span>Exhibit C</span><span>👣</span></div><div class="fig">41,000 steps. One day.</div><p>Nobody asked. That was the point.</p></div>
+      <div class="ex p rv"><div class="top"><span>Exhibit D</span><span>🏴‍☠️</span></div><div class="fig">One Piece, unwell levels.</div><p>Ask about episode 1015 if you have an hour. Or two.</p></div>
+      <div class="ex rv"><div class="top"><span>Exhibit E</span><span>🍳</span></div><div class="fig">Protein era.</div><p>Cooks high-protein meals. Will tell you the macros unprompted. Lost a fair bit of weight along the way. The macros were worth it.</p></div>
+      <div class="ex s rv"><div class="top"><span>Exhibit F</span><span>🥒</span></div><div class="fig">Peas. Cucumber. No.</div><p>Papaya and watermelon are on probation. This is not up for debate, which is rare for me.</p></div>
+      <div class="ex rv"><div class="top"><span>Exhibit G</span><span>⚖</span></div><div class="fig">Devil's advocate, full time.</div><p>You said the sky is blue. I'd like to explore that.</p></div>
+      <div class="ex y rv"><div class="top"><span>Exhibit H</span><span>🎤</span></div><div class="fig">Would be good at stand-up.</div><p>Hasn't tried. Very confident anyway. This website is the open mic.</p></div>
+      <div class="ex rv"><div class="top"><span>Exhibit I</span><span>🐶</span></div><div class="fig">Had a dog for 17 days.</div><p>Short tenure. Still counts. Still miss him.</p></div>
+      <div class="ex p rv" style="grid-column:span 2"><div class="top"><span>Exhibit J</span><span>✉</span></div><div class="fig">Your brief.</div><p>Pending. <a href="mailto:mail.aadityak@gmail.com?subject=Hi%20Aadi">File it here ↗</a></p></div>
+    </div>
+
+    <div class="testimony">
+      <div class="bubble rv">"He's used an entire box of tissues and we've been here twenty minutes."<small>Witness 1 · a friend</small></div>
+      <div class="bubble rv">"Said he's five minutes away. He was not five minutes away."<small>Witness 2 · also a friend</small></div>
+      <div class="bubble rv">"Four minutes in and he's already yelling at the game."<small>Witness 3 · gaming partner</small></div>
+      <div class="bubble rv">"I said pizza. He said 'but is it, though?'"<small>Witness 4 · gave up</small></div>
+    </div>
+    <p class="ruling rv">Ruling: all charges true. Friends retained anyway.</p>
+  </div>
+</section>
+
+<!-- FAVES -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="label">04 · Precedent</span><h2>Case law I <em>cite</em> often.</h2></div>
+      <p>The stuff that shaped the taste. Arguments welcome; I'll take the other side anyway.</p>
+    </div>
+    <div class="faves">
+      <div class="shelf2 rv"><span class="label">Films</span><ul><li>Spider-Man 2<small>2004, the correct one</small></li><li>Everything Everywhere All at Once</li><li>Parasyte</li></ul></div>
+      <div class="shelf2 rv"><span class="label">Games</span><ul><li>God of War<small>2018 and Ragnarök</small></li><li>Clair Obscur: Expedition 33</li><li>Kingdom Come: Deliverance II</li></ul></div>
+      <div class="shelf2 rv"><span class="label">Books</span><ul><li>Goosebumps<small>all of them, for nostalgia and for science</small></li></ul></div>
+      <div class="shelf2 rv"><span class="label">Currently</span><ul><li>One Piece<small>no further questions</small></li><li>Protein everything</li></ul></div>
+    </div>
+
+    <div class="fan rv" aria-label="Photo prints">
+      <figure class="pol"><div class="img" data-photo="img/p1.jpg">photo: on stage, slam night</div><figcaption>the mic</figcaption></figure>
+      <figure class="pol"><div class="img" data-photo="img/p2.jpg">photo: with the guitar</div><figcaption>the music</figcaption></figure>
+      <figure class="pol"><div class="img" data-photo="img/p3.jpg">photo: directing on set</div><figcaption>the day job</figcaption></figure>
+      <figure class="pol"><div class="img" data-photo="img/p4.jpg">photo: friends, loudly</div><figcaption>the witnesses</figcaption></figure>
+      <figure class="pol"><div class="img" data-photo="img/p5.jpg">photo: a high-protein plate</div><figcaption>the macros</figcaption></figure>
+      <figure class="pol"><div class="img" data-photo="img/p6.jpg">photo: the hills</div><figcaption>the hills</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer id="hi">
+  <div class="wrap">
+    <span class="hand" style="color:var(--sun)">end of the timeline</span>
+    <h2 style="margin-top:12px">The next entry could be <em>yours</em>.</h2>
+    <a class="say" href="mailto:mail.aadityak@gmail.com?subject=Hi%20Aadi">Say hi →</a>
+    <p class="under">Briefs, scripts, half-formed ideas, or a strong opinion about Spider-Man 2. Replies within a day, on time, unlike me in person.</p>
+    <div class="foot">
+      <a href="mailto:mail.aadityak@gmail.com">mail.aadityak@gmail.com</a>
+      <a href="tel:+918317089905">+91 8317089905</a>
+      <a href="https://instagram.com/brocrastinator_" target="_blank" rel="noopener">@brocrastinator_ ↗</a>
+    </div>
+    <div class="fine"><span>© 2026 Aaditya Kapoor</span><span>Written by a human, mostly on purpose.</span></div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// polaroids: swap in a photo when the file exists
+document.querySelectorAll('[data-photo]').forEach(box=>{
+  const im=new Image();im.alt=box.textContent.replace('photo: ','');
+  im.onload=()=>{box.textContent='';box.appendChild(im)};im.src=box.dataset.photo;
+});
+
+// audio players: one plays at a time; show "clip coming soon" if the file is missing
+const players=[...document.querySelectorAll('.player')];
+players.forEach(p=>{
+  const a=new Audio();a.preload='none';a.src=p.dataset.src;
+  const btn=p.querySelector('.play'),bar=p.querySelector('.bar i');
+  const soon=()=>{p.querySelector('.ctrl').innerHTML='<span class="soon">clip coming soon</span>'};
+  fetch(p.dataset.src,{method:'HEAD'}).then(r=>{if(!r.ok)soon()}).catch(soon);
+  const toggle=()=>{
+    if(a.paused){players.forEach(o=>{if(o!==p&&o._a){o._a.pause()}});a.play().catch(soon)}else a.pause();
+  };
+  p._a=a;btn.onclick=toggle;p.querySelector('.disc').onclick=toggle;
+  a.onplay=()=>{p.classList.add('playing');btn.textContent='❚❚'};
+  a.onpause=()=>{p.classList.remove('playing');btn.textContent='▶'};
+  a.ontimeupdate=()=>{bar.style.width=(a.currentTime/a.duration*100||0)+'%'};
+});
+</script>
+</body>
+</html>
