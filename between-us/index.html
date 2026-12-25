@@ -218,11 +218,43 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 #away{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;background:var(--bad);color:#2b0f02;font-weight:700;font-size:14px;text-align:center}
 #away[hidden]{display:none}
 .field.c0 input{border-color:var(--a)}
+/* v3: compatibility meter, report, bond */
+#hud{grid-template-rows:auto auto auto;row-gap:6px}
+.syncrow{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.sl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.sbar{position:relative;flex:1;height:14px;border-radius:9px;background:var(--line);overflow:visible}
+.sbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--gold),var(--b));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sbar u{position:absolute;top:-3px;width:2px;height:20px;background:#ffffff33}
+.sbar .star{position:absolute;top:-9px;transform:translateX(-50%);font-size:19px;line-height:1;color:var(--mute);transition:color .4s}
+.syncrow.hot .star{color:var(--gold);text-shadow:0 0 12px var(--gold);animation:pulse 1.4s infinite}
+.syncrow.hot .sbar{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 50%,transparent)}
+#hl{font:800 18px var(--display);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.sd{grid-column:1/-1;font-size:11px;color:var(--mute);min-height:14px;text-align:center}
+.sd.up{color:var(--gold)} .sd.mid{color:var(--text)} .sd.dn{color:var(--bad)}
+#toast{position:fixed;top:112px;left:50%;transform:translate(-50%,-12px);z-index:45;padding:10px 18px;border-radius:14px;background:var(--gold);color:#241505;font-weight:700;font-size:14px;text-align:center;max-width:min(92vw,420px);opacity:0;pointer-events:none}
+#toast.on{animation:toastin 3.6s both}
+@keyframes toastin{0%{opacity:0;transform:translate(-50%,-12px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-12px)}}
+.opts .opt:last-child:nth-child(odd){grid-column:1/-1}
+.dims{margin-top:6px}
+.dimrow{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 3em;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
+.dimrow b{text-align:right;font-variant-numeric:tabular-nums}
+.dbar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:9px;width:var(--w);background:linear-gradient(90deg,var(--a),var(--gold),var(--b));animation:grow 1.2s var(--d,0s) both}
+@keyframes grow{from{width:0}}
+.dl{font-size:13px;color:var(--mute);margin:2px 0 0}
+.read{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--ink2);border-left:4px solid var(--b);display:grid;gap:6px}
+.trophy{margin-top:10px;font-weight:700;color:var(--gold)}
+.bond{margin-top:18px;padding:18px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
+.bond h3{font-size:clamp(20px,5vw,28px);margin:4px 0 12px}
+.xpbar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.xpbar i{display:block;height:100%;width:var(--w);border-radius:9px;background:var(--gold);animation:grow 1.4s .2s both}
+.chip{white-space:normal}
 </style>
 </head>
 <body>
 <div class="glow g1"></div><div class="glow g2"></div>
 <div id="away" hidden></div>
+<div id="toast"></div>
 <div id="app">
   <header id="hud" hidden></header>
   <main id="stage"></main>
@@ -263,145 +295,644 @@ const after=(ms,fn)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
 const every=(ms,fn)=>{const t=setInterval(fn,ms);timers.push(t);return t};
 const N=i=>`<span class="nm c${i}">${esc(S.p[i].name)}</span>`;
 
-/* ---------- content ---------- */
-const MELD=[
-["Friday night. You both pick:",["Dinner somewhere fancy","Takeaway on the sofa","Cook something ambitious together","A mystery plan, no questions"]],
-["A perfect holiday is mostly:",["Beach and nothing else","City wandering and food","Mountains and views","Road trip, no itinerary"]],
-["Movie night genre:",["Rom-com","Thriller","Comedy","Something animated"]],
-["Best breakfast:",["Pancakes or waffles","Eggs, any style","Something savoury and spicy","Just coffee, thanks"]],
-["Weekend alarm policy:",["No alarm. Ever.","One alarm, firm","Seven alarms, all ignored","Up at dawn, annoyingly"]],
-["Shared superpower:",["Teleportation","Mind reading","Time travel","Invisibility"]],
-["Choose a pet:",["Dog","Cat","Something unusual","No pets, we're fine"]],
-["Date night soundtrack:",["Old classics","Current hits","Chill acoustic","Dramatic film score"]],
-["Dessert order:",["Chocolate anything","Ice cream","Cheesecake","Skip it, steal theirs"]],
-["A day with no plans means:",["Staying in bed","A long walk","Hunting a new café","Binging a series"]],
-["The better trip:",["Somewhere we've loved before","Somewhere neither has been","Visiting friends","A staycation"]],
-["Pizza topping that unites us:",["Plain cheese","Pepperoni","Pineapple (brave)","Veggie overload"]],
-["Karaoke energy:",["Power ballad","Pop banger","Retro classic","Hard pass, I'm the audience"]],
-["Our dream home looks like:",["Cosy and cluttered","Clean and minimal","Plants everywhere","Chaotic art gallery"]]
-];
-const GUESS=[
-["Ideal Sunday morning",["Slow brunch","A run or the gym","Sleeping until noon","Errands done early"]],
-["Biggest pet peeve",["Loud chewing","Being late","A messy kitchen","Slow walkers"]],
-["Last meal on Earth",["Pizza","Pasta","A burger","Dessert, only dessert"]],
-["Most likely to cry at",["A sad film","A wedding","A dog video","Nothing. Allegedly."]],
-["Dream job for a day",["Astronaut","Chef","Rock star","Detective"]],
-["At a party they are",["The last to leave","Gone by 9:30","Hiding near the snacks","Befriending the host's dog"]],
-["Go-to stress relief",["Music","Food","Sleep","A walk or workout"]],
-["Secret talent, most likely",["Singing in the shower","Parallel parking","Cooking by instinct","Winning arguments"]],
-["Morning mood",["Chirpy","Grumpy until coffee","Silent","Zombie"]],
-["Texting style",["Instant replies","Replies in three to five business days","Voice notes","Memes only"]],
-["Favourite season",["Spring","Summer","Autumn","Winter"]],
-["First lottery purchase",["A house","Travel","Gadgets","Pay off everything"]],
-["Their happy place",["The beach","A forest","A café","Home, under a blanket"]],
-["When lost they",["Ask a stranger","Trust the map","Wander proudly","Panic quietly"]],
-["Cooking skill, self-rated",["Michelin","Decent","Survives","Fire brigade on speed dial"]],
-["On a rainy day they want",["Hot chocolate","A long nap","A film","To dance in it"]],
-["Shower song genre",["Pop","Rock","Musical numbers","Whatever is stuck in their head"]],
-["Their love language",["Words","Time together","Gifts","Touch"]]
-];
 // [category, question, correct, wrong, wrong, wrong, fact]
 const TRIVIA_RAW=[
-["Science","What is the hardest naturally occurring substance?","Diamond","Quartz","Granite","Steel","It is pure carbon, the same element as pencil lead. Pressure is everything."],
-["Animals","How many hearts does an octopus have?","Three","One","Two","Eight","Two pump blood through the gills and one serves the rest of the body."],
-["Food","Which food has been found still edible in ancient Egyptian tombs?","Honey","Rice","Cheese","Bread","Honey barely goes off. Low water, high acid, naturally antibacterial."],
-["Geography","What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth","Sydney and Melbourne argued for so long that Canberra was built as the compromise."],
-["Geography","Which country spans the most time zones, counting overseas territories?","France","Russia","United States","China","Overseas territories give France 12, ahead of Russia's 11."],
-["Romance","In tennis, what is a score of zero called?","Love","Nil","Zip","Blank","Possibly from the French l'oeuf, meaning egg. Possibly."],
-["Romance","What is the traditional gift for a 25th wedding anniversary?","Silver","Gold","Pearl","Paper","Gold waits until the 50th. Paper is for year one."],
-["Romance","In which Italian city is Romeo and Juliet mainly set?","Verona","Venice","Florence","Rome","Visitors still queue to stand on Juliet's balcony."],
-["Romance","What was the Greek counterpart of the Roman god Cupid?","Eros","Ares","Apollo","Hermes","Eros was the Greek god of desire. Cupid is his Roman rebrand."],
-["Movies","Who directed Jaws, E.T. and Jurassic Park?","Steven Spielberg","George Lucas","James Cameron","Ridley Scott","He gave a whole generation a fear of open water."],
-["Movies","Which film features the song My Heart Will Go On?","Titanic","The Notebook","Ghost","Pretty Woman","Celine Dion reportedly thought it was too soft at first."],
-["Movies","Which Disney film features the song Let It Go?","Frozen","Tangled","Moana","Encanto","Sung in the shower by approximately everyone."],
-["Music","Which artist released the album Midnights in 2022?","Taylor Swift","Adele","Billie Eilish","Dua Lipa","It arrived in October 2022."],
-["Music","How many keys does a standard piano have?","88","76","92","100","52 white keys and 36 black ones."],
-["Space","Which star is closest to Earth after the Sun?","Proxima Centauri","Sirius","Alpha Draconis","Betelgeuse","About 4.2 light years away, which is far for a first date."],
-["Space","Which planet spins on its side?","Uranus","Neptune","Saturn","Mercury","Its axis is tilted about 98 degrees."],
-["Space","Which planet has the most confirmed moons?","Saturn","Jupiter","Uranus","Neptune","Saturn has well over a hundred, and the count keeps climbing."],
-["Science","What colour are airplane black boxes?","Orange","Black","Red","Yellow","Orange makes them easier to find in a wreck. The name remains a mystery."],
-["Body","What is the longest bone in the human body?","Femur","Tibia","Humerus","Spine","Your thigh bone. Also the strongest."],
-["Animals","Which is the only mammal capable of true sustained flight?","Bat","Flying squirrel","Sugar glider","Colugo","The others only glide."],
-["Food","Which spice is the most expensive in the world by weight?","Saffron","Vanilla","Cardamom","Cinnamon","Each flower gives just three tiny threads. Vanilla is the runner-up."],
-["Food","Which country is the birthplace of the mojito?","Cuba","Mexico","Spain","Brazil","Mint, lime, rum, sugar and soda."],
+/* Cricket */
+["Cricket","Who captained India to its first World Cup win, in 1983?","Kapil Dev","Sunil Gavaskar","Mohinder Amarnath","Ravi Shastri","India beat the mighty West Indies in the final at Lord's."],
+["Cricket","Where was the 2011 World Cup final, which India won?","Wankhede Stadium, Mumbai","Eden Gardens, Kolkata","Chepauk, Chennai","Feroz Shah Kotla, Delhi","MS Dhoni finished the chase with a six."],
+["Cricket","Which batter has scored 100 international centuries?","Sachin Tendulkar","Virat Kohli","Ricky Ponting","Rahul Dravid","He retired in 2013 after his 200th Test."],
+["Cricket","Who took all 10 wickets in a Test innings against Pakistan in Delhi in 1999?","Anil Kumble","Harbhajan Singh","Javagal Srinath","Kapil Dev","Only Jim Laker had done it before him."],
+["Cricket","What number does Virat Kohli wear on his India jersey?","18","7","10","45","Dhoni wore 7, Sachin wore 10, and Rohit Sharma wears 45."],
+["Cricket","Who hit six sixes in one over at the 2007 T20 World Cup?","Yuvraj Singh","MS Dhoni","Virender Sehwag","Rohit Sharma","He did it off Stuart Broad."],
+["Cricket","In which year was the first IPL season played?","2008","2005","2010","2012","Rajasthan Royals won that inaugural title."],
+["Cricket","Which IPL franchise is MS Dhoni most associated with?","Chennai Super Kings","Mumbai Indians","Royal Challengers","Kolkata Knight Riders","Their fans' battle cry is Whistle Podu."],
+["Cricket","Which Indian captain is nicknamed 'Dada'?","Sourav Ganguly","Rahul Dravid","MS Dhoni","Mohammad Azharuddin","He famously waved his shirt on the Lord's balcony in 2002."],
+["Cricket","Who scored the first men's ODI double century?","Sachin Tendulkar","Virender Sehwag","Rohit Sharma","Chris Gayle","He scored 200 not out against South Africa in Gwalior in 2010."],
+["Cricket","Who won the men's T20 World Cup in 2024?","India","South Africa","Australia","England","It was India's second T20 title, after 2007."],
+["Cricket","Which batter is nicknamed 'The Wall'?","Rahul Dravid","VVS Laxman","Cheteshwar Pujara","Sunil Gavaskar","He faced more balls in Tests than almost anyone in history."],
+["Cricket","Who captained India in the 2017 women's World Cup final at Lord's?","Mithali Raj","Harmanpreet Kaur","Jhulan Goswami","Smriti Mandhana","India lost narrowly to England, but the tournament changed women's cricket in India."],
+["Cricket","Which team won the first Cricket World Cup in 1975?","West Indies","England","Australia","India","Clive Lloyd lifted the trophy at Lord's."],
+/* Sport */
+["Sport","Who won India's first individual Olympic gold medal, in shooting at Beijing 2008?","Abhinav Bindra","Rajyavardhan Rathore","Gagan Narang","Vijay Kumar","Rathore won silver in 2004."],
+["Sport","Neeraj Chopra won Olympic gold in which event?","Javelin throw","Long jump","Discus throw","Shot put","His gold came at the Tokyo Games, held in 2021."],
+["Sport","Which shuttler won Olympic medals at both Rio 2016 and Tokyo 2020?","P. V. Sindhu","Saina Nehwal","Kidambi Srikanth","Lakshya Sen","Silver in Rio, bronze in Tokyo."],
+["Sport","Mary Kom is a champion in which sport?","Boxing","Wrestling","Archery","Weightlifting","She is a six-time world champion."],
+["Sport","Who became the youngest world chess champion in 2024?","D. Gukesh","R. Praggnanandhaa","Viswanathan Anand","Arjun Erigaisi","He was 18 when he beat Ding Liren."],
+["Sport","Which sport has given India the most Olympic gold medals?","Hockey","Cricket","Kabaddi","Football","India has eight Olympic golds in hockey."],
+["Sport","Which country won the 2022 FIFA World Cup?","Argentina","France","Brazil","Croatia","Messi finally lifted the trophy after a 3-3 final won on penalties."],
+["Sport","Which country has won the most men's football World Cups?","Brazil","Germany","Italy","Argentina","Brazil has five titles."],
+["Sport","Which tennis player has won the most men's Grand Slam singles titles?","Novak Djokovic","Roger Federer","Rafael Nadal","Pete Sampras","He has 24."],
+["Sport","Which F1 driver won four world titles in a row from 2021 to 2024?","Max Verstappen","Lewis Hamilton","Sebastian Vettel","Charles Leclerc","He races for Red Bull."],
+/* Bollywood */
+["Bollywood","Which film has the line 'Kitne aadmi the?'","Sholay","Deewaar","Don","Amar Akbar Anthony","Gabbar Singh asks it in the 1975 classic."],
+["Bollywood","Who played Raj in Dilwale Dulhania Le Jayenge?","Shah Rukh Khan","Aamir Khan","Salman Khan","Saif Ali Khan","The film ran in Mumbai's Maratha Mandir for more than two decades."],
+["Bollywood","Which film has the character Rancho?","3 Idiots","Dil Chahta Hai","Lagaan","Taare Zameen Par","It was loosely based on Chetan Bhagat's Five Point Someone."],
+["Bollywood","Who directed Dil Chahta Hai?","Farhan Akhtar","Karan Johar","Zoya Akhtar","Imtiaz Ali","It was his directorial debut, in 2001."],
+["Bollywood","In Jab We Met, what does Geet famously say about herself?","Main apni favourite hoon","Main sabki favourite hoon","Main bindaas hoon","Main sabse alag hoon","Kareena Kapoor's line became a forever caption."],
+["Bollywood","Which film has the villain who says 'Mogambo khush hua'?","Mr. India","Karan Arjun","Ram Lakhan","Tezaab","Amrish Puri played Mogambo."],
+["Bollywood","Which song from an Indian film won the Best Original Song Oscar in 2023?","Naatu Naatu","Kesariya","Tum Hi Ho","Chaiyya Chaiyya","It's from RRR, directed by S. S. Rajamouli."],
+["Bollywood","Which country do the friends road-trip through in Zindagi Na Milegi Dobara?","Spain","Italy","Portugal","Greece","It features the La Tomatina festival and a skydive."],
+["Bollywood","Who composed the music of Slumdog Millionaire and won two Oscars for it?","A. R. Rahman","Pritam","Amit Trivedi","Shankar Mahadevan","He won for Best Original Score and Best Original Song."],
+["Bollywood","Who played Rani in Queen (2014)?","Kangana Ranaut","Alia Bhatt","Deepika Padukone","Anushka Sharma","Her solo honeymoon takes her to Paris and Amsterdam."],
+["Bollywood","Which film was Deepika Padukone's Hindi debut?","Om Shanti Om","Chennai Express","Cocktail","Love Aaj Kal","She starred opposite Shah Rukh Khan in 2007."],
+["Bollywood","Which film was Alia Bhatt's debut?","Student of the Year","Highway","2 States","Badrinath Ki Dulhania","It also launched Varun Dhawan and Sidharth Malhotra."],
+["Bollywood","Which two-part film made 'Kattappa ne Baahubali ko kyun maara?' a national meme?","Baahubali","RRR","KGF","Pushpa","The question was answered in the second part."],
+["Bollywood","Gully Boy is inspired by which real-life rappers?","Divine and Naezy","Badshah and Honey Singh","Raftaar and KR$NA","Emiway and Seedhe Maut","Ranveer Singh plays the Mumbai street rapper."],
+["Bollywood","Which film has Chaiyya Chaiyya, danced on top of a moving train?","Dil Se..","Kal Ho Naa Ho","Rang De Basanti","Bunty Aur Babli","Shah Rukh Khan and Malaika Arora danced on a real train."],
+["Bollywood","Who sang Tum Hi Ho from Aashiqui 2?","Arijit Singh","Atif Aslam","Sonu Nigam","Jubin Nautiyal","It made Arijit a household name."],
+["Bollywood","Which film has the line 'Bade bade deshon mein aisi chhoti chhoti baatein hoti rehti hain'?","Dilwale Dulhania Le Jayenge","Kuch Kuch Hota Hai","Chennai Express","Kabhi Khushi Kabhie Gham","Raj says it to Simran's father."],
+["Bollywood","What is Shah Rukh Khan's character called in Kuch Kuch Hota Hai?","Rahul","Raj","Aman","Rohan","Rahul Khanna, also the name of his character in Dil To Pagal Hai."],
+["Bollywood","In which city is Kal Ho Naa Ho set?","New York","Los Angeles","London","Toronto","Naina's story plays out in a Punjabi family's New York home."],
+["Bollywood","Which actor is nicknamed 'Mr Perfectionist'?","Aamir Khan","Akshay Kumar","Hrithik Roshan","Ajay Devgn","He is known for spending years on a single film."],
+["Bollywood","Which film has the line 'Picture abhi baaki hai mere dost'?","Om Shanti Om","Chennai Express","Happy New Year","Main Hoon Na","Shah Rukh Khan delivers it in the 2007 film."],
+["Bollywood","Who played Munna in Munna Bhai M.B.B.S.?","Sanjay Dutt","Arshad Warsi","Boman Irani","Paresh Rawal","Arshad Warsi played his sidekick Circuit."],
+["Bollywood","Which film introduced Chulbul Pandey?","Dabangg","Singham","Wanted","Bodyguard","Salman Khan plays the quirky cop."],
+["Bollywood","Which hill station do the friends trek to in Yeh Jawaani Hai Deewani?","Manali","Shimla","Ooty","Mussoorie","Ranbir Kapoor plays Bunny, who dreams of travelling the world."],
+["Bollywood","Where did Deepika Padukone and Ranveer Singh marry in 2018?","Lake Como, Italy","Udaipur, India","Maldives","Bali","They held ceremonies in both Konkani and Sindhi styles."],
+["Bollywood","Which film features Pyaar Kiya Toh Darna Kya?","Mughal-E-Azam","Pakeezah","Devdas","Awaara","Madhubala dances in the Sheesh Mahal."],
+["Bollywood","Which film about a cricket match against the British was nominated for an Oscar in 2002?","Lagaan","Swades","Rang De Basanti","Chak De India","Aamir Khan played Bhuvan."],
+["Bollywood","Which film features Tujhe Dekha Toh Yeh Jaana Sanam?","Dilwale Dulhania Le Jayenge","Kuch Kuch Hota Hai","Dil To Pagal Hai","Kal Ho Naa Ho","The mustard field scene is iconic."],
+["Bollywood","Which film introduced the world to the line 'Rishte mein toh hum tumhare baap lagte hain'?","Shahenshah","Hum","Agneepath","Don","Amitabh Bachchan plays the title role."],
+/* OTT and TV */
+["OTT","In Panchayat, which village is the show set in?","Phulera","Madhopur","Sundarpur","Rampur","Jitendra Kumar plays the reluctant panchayat secretary."],
+["OTT","Kota Factory follows students preparing for which exam?","IIT-JEE","NEET","CAT","UPSC","The first two seasons were shot in black and white."],
+["OTT","Who plays Srikant Tiwari in The Family Man?","Manoj Bajpayee","Pankaj Tripathi","Jaideep Ahlawat","Nawazuddin Siddiqui","He is a middle-class man with a secret spy job."],
+["OTT","Scam 1992 tells the story of which stockbroker?","Harshad Mehta","Ketan Parekh","Rakesh Jhunjhunwala","Vijay Mallya","Pratik Gandhi played him."],
+["OTT","Who plays Kaleen Bhaiya in Mirzapur?","Pankaj Tripathi","Manoj Bajpayee","Ali Fazal","Vijay Varma","His calm voice made him a meme legend."],
+["OTT","Which was Netflix's first Indian original series, released in 2018?","Sacred Games","Delhi Crime","Mirzapur","Made in Heaven","It starred Saif Ali Khan and Nawazuddin Siddiqui."],
+["OTT","Made in Heaven follows wedding planners in which city?","Delhi","Mumbai","Jaipur","Bengaluru","Tara and Karan run the wedding company."],
+["OTT","Squid Game is from which country?","South Korea","Japan","China","Thailand","It became Netflix's biggest series launch at the time."],
+["OTT","What is the town in Stranger Things called?","Hawkins","Derry","Sunnydale","Riverdale","Hawkins, Indiana."],
+["OTT","What is the coffee shop in Friends called?","Central Perk","Luke's Diner","The Bronze","MacLaren's","Gunther managed it."],
+["OTT","What is Ross and Monica's surname in Friends?","Geller","Bing","Tribbiani","Buffay","Chandler Bing, Joey Tribbiani, Phoebe Buffay."],
+["OTT","Which Indian sitcom features Jethalal and the Gokuldham Society?","Taarak Mehta Ka Ooltah Chashmah","Sarabhai vs Sarabhai","Khichdi","Bhabiji Ghar Par Hain","It has been running since 2008."],
+["OTT","Which series is a prequel to Game of Thrones about the Targaryens?","House of the Dragon","The Rings of Power","The Witcher","Vikings","It's set about 200 years before the original."],
+["OTT","What is the paper company in the US version of The Office?","Dunder Mifflin","Initech","Vandelay","Pied Piper","Based in Scranton, Pennsylvania."],
+["OTT","Which game show has the line 'Computerji, lock kiya jaye'?","Kaun Banega Crorepati","Antakshari","Fear Factor India","Dus Ka Dum","Amitabh Bachchan made it a catchphrase."],
+["OTT","Which 2000s TV drama starred Tulsi Virani?","Kyunki Saas Bhi Kabhi Bahu Thi","Kahaani Ghar Ghar Kii","Kasautii Zindagii Kay","Kasamh Se","Smriti Irani played Tulsi."],
+/* Music */
+["Music","Who is known as the 'Nightingale of India'?","Lata Mangeshkar","Asha Bhosle","Shreya Ghoshal","Alka Yagnik","She recorded songs in over a thousand films."],
+["Music","Which Punjabi singer performed at Coachella in 2023?","Diljit Dosanjh","AP Dhillon","Guru Randhawa","Badshah","His set made global headlines."],
+["Music","Which actor sang 'Why This Kolaveri Di', a viral hit in 2011?","Dhanush","Silambarasan","Vijay","Siddharth","Anirudh Ravichander composed it."],
+["Music","Who is known as the 'Mozart of Madras'?","A. R. Rahman","Ilaiyaraaja","Anirudh Ravichander","Pritam","He has won two Oscars."],
+["Music","Who sang Kesariya from Brahmastra?","Arijit Singh","Atif Aslam","KK","Armaan Malik","The film released in 2022."],
+["Music","Which K-pop group's fans are called ARMY?","BTS","Blackpink","EXO","Stray Kids","The name stands for Adorable Representative M.C. for Youth."],
+["Music","Which artist's fans are called the Beyhive?","Beyonce","Rihanna","Ariana Grande","Lady Gaga","Swifties belong to Taylor Swift."],
+["Music","Which pop star's concert series was called The Eras Tour?","Taylor Swift","Dua Lipa","Harry Styles","Ed Sheeran","It became the highest-grossing tour ever."],
+["Music","Spotify Wrapped usually arrives in which month?","December","March","July","October","Right on time for everyone's embarrassing top artist."],
+["Music","Which trio composed the music of Kal Ho Naa Ho?","Shankar-Ehsaan-Loy","Salim-Sulaiman","Vishal-Shekhar","Jatin-Lalit","They also scored Dil Chahta Hai."],
+["Music","Which instrument is Pandit Ravi Shankar famous for?","Sitar","Sarod","Tabla","Santoor","He taught George Harrison."],
+["Music","How many drums make up a tabla set?","Two","One","Three","Four","The smaller one is the dayan, the larger the bayan."],
+["Music","Which singer wrote and released 'Drivers License' in 2021?","Olivia Rodrigo","Billie Eilish","Dua Lipa","Sabrina Carpenter","It broke Spotify streaming records."],
+["Music","Which song by The Weeknd has the line 'I said, ooh, I'm blinded by the lights'?","Blinding Lights","Starboy","Save Your Tears","Can't Feel My Face","It's one of the most streamed songs ever."],
+["Music","Which rapper-duo song is 'Mere Gully Mein'?","Divine and Naezy","Seedhe Maut","Bohemia and Raftaar","Badshah and Yo Yo Honey Singh","It inspired Gully Boy."],
+/* India */
+["India","Which city is nicknamed the Pink City?","Jaipur","Jodhpur","Udaipur","Jaisalmer","It was painted pink in 1876 to welcome a royal guest."],
+["India","Which Rajasthan city is known as the Blue City?","Jodhpur","Jaisalmer","Pushkar","Bikaner","Its old town is full of blue-painted houses."],
+["India","Which Indian state has the most people?","Uttar Pradesh","Maharashtra","Bihar","West Bengal","It has more people than most countries."],
+["India","Which is the smallest Indian state by area?","Goa","Sikkim","Tripura","Nagaland","It's also famous for its relaxed 'susegad' mood."],
+["India","Which city is called the Silicon Valley of India?","Bengaluru","Hyderabad","Pune","Chennai","It's also known as the Garden City."],
+["India","Which Indian city is home to the Charminar?","Hyderabad","Lucknow","Bhopal","Agra","It was built in 1591."],
+["India","The Golden Temple is in which city?","Amritsar","Ludhiana","Chandigarh","Jalandhar","Its langar feeds thousands of people daily."],
+["India","Hampi, with its ancient ruins, is in which state?","Karnataka","Tamil Nadu","Andhra Pradesh","Kerala","It was the capital of the Vijayanagara Empire."],
+["India","Which state is called God's Own Country?","Kerala","Goa","Himachal Pradesh","Sikkim","The tourism slogan stuck."],
+["India","What does UPI stand for?","Unified Payments Interface","Universal Payment Index","United Payments Interchange","Unique Pay ID","India handles billions of UPI payments every month."],
+["India","How many digits are in an Aadhaar number?","12","10","14","16","It is issued by the UIDAI."],
+["India","Which Indian spacecraft landed near the Moon's south pole region in 2023?","Chandrayaan-3","Chandrayaan-2","Mangalyaan","Aditya-L1","India became the fourth country to land on the Moon."],
+["India","Who was the first Indian to travel to space, in 1984?","Rakesh Sharma","Kalpana Chawla","Ravish Malhotra","Sunita Williams","Asked how India looked from space, he said 'Saare jahan se accha'."],
+["India","Which city is nicknamed the City of Joy?","Kolkata","Lucknow","Pune","Jaipur","Thanks to a book and a film of the same name."],
+["India","Which festival is known as the Festival of Lights?","Diwali","Holi","Navratri","Onam","It marks Lord Rama's return to Ayodhya in many traditions."],
+["India","Which festival is celebrated with floral rangolis called Pookalam?","Onam","Pongal","Baisakhi","Bihu","It is Kerala's harvest festival."],
+["India","Bihu is the harvest festival of which state?","Assam","Odisha","Punjab","Gujarat","It's celebrated in April, October and January."],
+["India","How many lions are visible on the Lion Capital of Ashoka, India's national emblem?","Three","Four","Two","Five","A fourth faces away, hidden from view."],
+["India","Which Mughal emperor built the Red Fort in Delhi?","Shah Jahan","Akbar","Babur","Aurangzeb","He also built the Taj Mahal."],
+["India","Which Indian state is the largest producer of tea?","Assam","West Bengal","Kerala","Tamil Nadu","Assam tea is known for its strong malty flavour."],
+["India","The Sundarbans, famous for Bengal tigers, are mostly in which state?","West Bengal","Odisha","Assam","Kerala","It's the world's largest mangrove forest, shared with Bangladesh."],
+["India","In which year was the rupee symbol officially adopted?","2010","2000","2005","2014","It blends the Devanagari 'Ra' and the Latin 'R'."],
+["India","How many states does India have?","28","29","30","27","Plus eight union territories."],
+["India","Which Indian city was formerly known as Madras?","Chennai","Kochi","Mysuru","Coimbatore","The name changed in 1996."],
+["India","The Kumbh Mela rotates among Haridwar, Ujjain, Nashik and which other city?","Prayagraj","Jaipur","Agra","Lucknow","It is among the largest gatherings of people on Earth."],
+["India","The Thar Desert lies mainly in which state?","Rajasthan","Gujarat","Punjab","Haryana","Jaisalmer sits right in it."],
+["India","Which Indian city gave its name to the sweet Mysore Pak?","Mysuru","Bengaluru","Hubballi","Mangaluru","It was created in the royal kitchens."],
+["India","Which Indian language has the most native speakers?","Hindi","Bengali","Telugu","Marathi","Over 500 million people speak it as a first or second language."],
+["India","In which year did Jio launch in India?","2016","2014","2018","2012","Cheap data changed India's internet habits."],
+["India","Who became the world's most populous country in 2023?","India","China","United States","Indonesia","It overtook China."],
+/* Food */
+["Food","Which spongy sweet in syrup is most associated with Bengal?","Rasgulla","Gulab jamun","Jalebi","Kheer","Odisha has its own claim, which fuels a friendly rivalry."],
+["Food","Pav Bhaji is most associated with which city?","Mumbai","Delhi","Kolkata","Ahmedabad","Legend says it began as a quick meal for mill workers."],
+["Food","Dosa batter is made from rice and which lentil?","Urad dal","Toor dal","Moong dal","Masoor dal","Fermentation gives it that tang."],
+["Food","Litti Chokha is a signature dish of which state?","Bihar","Gujarat","Punjab","Kerala","The litti is baked and stuffed with sattu."],
+["Food","Which fruit is India's national fruit?","Mango","Banana","Jackfruit","Guava","India is the world's biggest mango producer."],
+["Food","Paneer is made from what?","Milk","Soy","Lentils","Potato","Milk is curdled and pressed."],
+["Food","Which clay cup is traditionally used to serve chai?","Kulhad","Matka","Diya","Handi","It adds an earthy flavour."],
+["Food","Which dairy brand says 'Utterly Butterly Delicious'?","Amul","Mother Dairy","Nandini","Britannia","Its topical billboards are an institution."],
+["Food","What is pani puri called in Kolkata?","Phuchka","Golgappa","Puchka","Gup-chup","In Delhi it's golgappa, and in Mumbai it's pani puri."],
+["Food","Which snack of puffed rice, sev and chutneys is famous on Mumbai's beaches?","Bhel puri","Dahi puri","Sev puri","Ragda pattice","It's the classic Chowpatty bite."],
+["Food","Darjeeling tea is grown in which state?","West Bengal","Assam","Kerala","Sikkim","It is often called the Champagne of teas."],
+["Food","Mishti doi is a sweet yoghurt from which region?","Bengal","Punjab","Gujarat","Tamil Nadu","It's traditionally set in an earthen pot."],
+["Food","South Indian filter coffee is traditionally served in what?","Dabara and tumbler","Kulhad","Steel plate","Glass bottle","The pour from height cools it and adds froth."],
+["Food","Which country is Nestle, maker of Maggi, from?","Switzerland","Germany","Netherlands","France","India is one of its biggest markets."],
+["Food","Which country is the world's biggest producer of milk?","India","United States","China","Brazil","Amul's cooperative movement helped it get there."],
+["Food","Which Indian bread is classically baked in a tandoor?","Naan","Roti on a tawa","Paratha","Puri","The clay oven gives it its char."],
+["Food","What is the main flour in khaman dhokla?","Gram flour","Wheat flour","Corn flour","Rice flour","It's steamed, not fried."],
+["Food","Which spice is the most expensive in the world by weight?","Saffron","Vanilla","Cardamom","Cinnamon","Kashmir is India's saffron home."],
+["Food","Which food has been found still edible in ancient Egyptian tombs?","Honey","Rice","Cheese","Bread","Honey barely goes off."],
 ["Food","Which nut is the main ingredient of marzipan?","Almond","Cashew","Pistachio","Hazelnut","Almonds, sugar and patience."],
-["History","In which year did the Berlin Wall fall?","1989","1991","1985","1979","It had stood for 28 years."],
-["History","Which civilisation built Machu Picchu?","Inca","Aztec","Maya","Olmec","High in the Andes, in the 15th century."],
+["Food","Which country is the birthplace of the mojito?","Cuba","Mexico","Spain","Brazil","Mint, lime, rum, sugar and soda."],
+/* Mythology */
+["Mythology","How many heads does Ravana have in the Ramayana?","Ten","Five","Seven","Nine","That's why he is called Dashanan."],
+["Mythology","Which epic contains the Bhagavad Gita?","Mahabharata","Ramayana","Puranas","Vedas","It is often called the longest epic poem in the world."],
+["Mythology","How many days did the Kurukshetra war last?","18","10","21","7","The Gita also has 18 chapters."],
+["Mythology","What is Lord Ganesha's vehicle?","Mouse","Lion","Peacock","Bull","The small mouse carries the biggest god."],
+["Mythology","What is Lord Kartikeya's vehicle?","Peacock","Elephant","Swan","Tiger","He's also called Murugan in the south."],
+["Mythology","Which weapon is associated with Lord Vishnu?","Sudarshana Chakra","Trishula","Vajra","Pinaka","It's a spinning discus."],
+["Mythology","Who is the mother of Karna in the Mahabharata?","Kunti","Gandhari","Draupadi","Madri","She gave him up at birth."],
+["Mythology","Which herb did Hanuman fetch for Lakshmana?","Sanjeevani","Tulsi","Neem","Ashwagandha","He carried the whole mountain when he couldn't tell which it was."],
+["Mythology","Who is the Hindu god of love?","Kamadeva","Indra","Agni","Kubera","He is shown with a bow of sugarcane and arrows of flowers."],
+["Mythology","Which festival celebrates the victory of Rama over Ravana with burning effigies?","Dussehra","Holi","Raksha Bandhan","Pongal","Ravana, Kumbhakarna and Meghnad effigies go up in flames."],
+/* History */
+["History","Who wrote India's national anthem?","Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu","Muhammad Iqbal","He also wrote Bangladesh's national anthem."],
+["History","Who was independent India's first Prime Minister?","Jawaharlal Nehru","Sardar Patel","Rajendra Prasad","Lal Bahadur Shastri","He took office on 15 August 1947."],
+["History","Who led the 1930 Salt March to Dandi?","Mahatma Gandhi","Subhas Chandra Bose","Bhagat Singh","Jawaharlal Nehru","It was a 240-mile walk."],
+["History","Who was India's first woman Prime Minister?","Indira Gandhi","Sarojini Naidu","Pratibha Patil","Sushma Swaraj","She took office in 1966."],
+["History","Which ruler founded the Mughal Empire after the 1526 Battle of Panipat?","Babur","Akbar","Humayun","Shah Jahan","He came from Central Asia."],
+["History","Which ancient university in Bihar drew scholars from across Asia?","Nalanda","Takshashila","Vikramshila","Valabhi","Its ruins are a UNESCO site."],
+["History","Who was the first India-born woman in space?","Kalpana Chawla","Sunita Williams","Sirisha Bandla","Tessy Thomas","She flew on the Space Shuttle Columbia in 1997."],
+["History","Who is called the 'Iron Man of India' for uniting princely states?","Sardar Vallabhbhai Patel","Jawaharlal Nehru","B. R. Ambedkar","Subhas Chandra Bose","His Statue of Unity is the world's tallest statue."],
+["History","Which emperor turned to Buddhism after the Kalinga war?","Ashoka","Chandragupta","Akbar","Harsha","His pillars still stand across India."],
+["History","In which year was the Jallianwala Bagh massacre?","1919","1905","1930","1942","It took place in Amritsar."],
+["History","Which Indian physicist won the 1930 Nobel Prize in Physics?","C. V. Raman","Homi Bhabha","S. Chandrasekhar","Satyendra Nath Bose","He won for the Raman effect."],
+["History","Who was the Indian mathematician portrayed in The Man Who Knew Infinity?","Srinivasa Ramanujan","Aryabhata","Brahmagupta","Bhaskara","He sent his work to Cambridge from Madras."],
+["History","Which board game of Indian origin was once called Moksha Patam?","Snakes and Ladders","Ludo","Carrom","Chess","It taught lessons about virtue and vice."],
+["History","Chess is believed to have started in India as which game?","Chaturanga","Pachisi","Kabaddi","Gilli-danda","It spread west through Persia."],
+/* Internet and pop culture */
+["Internet","What does FOMO stand for?","Fear of missing out","Fear of mild opinions","Fun on most occasions","Friends often miss outings","Your friends' holiday photos are the main trigger."],
+["Internet","Which app took over short videos in India after TikTok was banned in 2020?","Instagram Reels","Snapchat","Telegram","Pinterest","Short videos moved platforms overnight."],
+["Internet","Who is the most-followed person on Instagram?","Cristiano Ronaldo","Lionel Messi","Selena Gomez","Kylie Jenner","He has more than 600 million followers."],
+["Internet","What does GOAT stand for?","Greatest of all time","Good on a trip","Get on a train","Great on a team","It's applied to everyone from Messi to your dosa maker."],
+["Internet","In which year was Instagram launched?","2010","2008","2012","2014","Facebook bought it in 2012."],
+["Internet","Which Indian YouTuber is behind CarryMinati?","Ajey Nagar","Bhuvan Bam","Tanmay Bhat","Harsh Beniwal","He is known for roast videos."],
+["Internet","Which Shark Tank India judge co-founded boAt?","Aman Gupta","Anupam Mittal","Peyush Bansal","Namita Thapar","Peyush runs Lenskart and Anupam founded Shaadi.com."],
+["Internet","Which app has a yellow ghost as its logo?","Snapchat","Bumble","Telegram","Tinder","Bumble is yellow too, but its logo is a hexagon."],
+["Internet","Which Indian-born executive is the CEO of Microsoft?","Satya Nadella","Sundar Pichai","Shantanu Narayen","Arvind Krishna","Sundar Pichai leads Google and Alphabet."],
+["Pop culture","Which two films released on the same day in 2023 and became 'Barbenheimer'?","Barbie and Oppenheimer","Barbie and Wonka","Oppenheimer and Dune","Barbie and Mission Impossible","Pink and black outfits to the cinema were compulsory."],
+["Pop culture","Which film won Best Picture at the 2024 Oscars?","Oppenheimer","Barbie","Poor Things","Killers of the Flower Moon","It won seven Oscars in total."],
+["Pop culture","In which fictional African nation is Black Panther set?","Wakanda","Zamunda","Genovia","Latveria","Its hero is T'Challa."],
+["Pop culture","Which Hogwarts house is Harry Potter in?","Gryffindor","Slytherin","Ravenclaw","Hufflepuff","The Sorting Hat nearly put him in Slytherin."],
+["Pop culture","What type of Pokemon is Pikachu?","Electric","Fire","Water","Grass","It evolves from Pichu into Raichu."],
+["Pop culture","Which streaming series is set in a world with an 'Upside Down'?","Stranger Things","Dark","Wednesday","The Boys","Eleven has psychic powers."],
+["Nostalgia","Which Cartoon Network show stars a boy with the Omnitrix?","Ben 10","Johnny Bravo","Dexter's Laboratory","Chhota Bheem","It was a 2000s after-school staple."],
+["Nostalgia","Where does Doraemon pull his gadgets from?","His four-dimensional pocket","A backpack","A magic bag","A secret locker","He's a robot cat from the 22nd century."],
+["Nostalgia","Which 90s Indian superhero spun like a tornado to change costumes?","Shaktimaan","Krrish","Captain Vyom","Super Commando Dhruva","'Gangadhar hi Shaktimaan hai' broke a generation's heart."],
+["Nostalgia","Which phone brand ruled early 2000s India, home to the game Snake?","Nokia","Motorola","Samsung","Sony Ericsson","The 3310 was practically indestructible."],
+["Nostalgia","Orkut, popular in India in the 2000s, was owned by which company?","Google","Facebook","Yahoo","Microsoft","It shut down in 2014."],
+/* Science, space, animals, geography, words */
+["Science","What is the hardest naturally occurring substance?","Diamond","Quartz","Granite","Steel","It is pure carbon, the same element as pencil lead."],
+["Science","What is the chemical symbol for gold?","Au","Ag","Gd","Go","From the Latin word aurum."],
+["Science","Which vitamin does sunlight help your skin make?","Vitamin D","Vitamin C","Vitamin A","Vitamin B12","Ten minutes in the sun can go a long way."],
+["Science","How many chambers does a human heart have?","Four","Two","Three","Five","Two atria and two ventricles."],
+["Science","What is the largest organ of the human body?","Skin","Liver","Lungs","Brain","It covers about two square metres."],
+["Science","Which gas makes up most of Earth's atmosphere?","Nitrogen","Oxygen","Carbon dioxide","Hydrogen","About 78 per cent."],
+["Science","What is the approximate speed of light?","300,000 km per second","30,000 km per second","3,000 km per second","3 million km per second","It takes light about 8 minutes to reach us from the Sun."],
+["Science","What colour are airplane black boxes?","Orange","Black","Red","Yellow","Orange makes them easier to find."],
+["Science","What is the longest bone in the human body?","Femur","Tibia","Humerus","Spine","Your thigh bone."],
+["Science","How many hearts does an octopus have?","Three","One","Two","Eight","Two pump blood through the gills and one to the body."],
+["Space","Which planet is closest to the Sun?","Mercury","Venus","Mars","Earth","Venus is actually hotter."],
+["Space","Which planet has a Great Red Spot?","Jupiter","Saturn","Mars","Neptune","It's a storm bigger than Earth."],
+["Space","Which planet spins on its side?","Uranus","Neptune","Saturn","Mercury","Its axis is tilted about 98 degrees."],
+["Space","Which star is closest to Earth after the Sun?","Proxima Centauri","Sirius","Alpha Draconis","Betelgeuse","About 4.2 light years away."],
+["Space","Which planet has the most confirmed moons?","Saturn","Jupiter","Uranus","Neptune","The count keeps climbing."],
+["Space","Who was the first person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","Alan Shepard","Apollo 11, 1969."],
+["Animals","Which is the largest animal on Earth?","Blue whale","African elephant","Giraffe","Whale shark","It can weigh as much as 30 elephants."],
+["Animals","Which is the fastest land animal?","Cheetah","Lion","Pronghorn","Horse","It can hit about 100 km/h in short bursts."],
+["Animals","What is India's national aquatic animal?","Ganges river dolphin","Olive Ridley turtle","Whale shark","Saltwater crocodile","It is nearly blind and navigates by sound."],
+["Animals","What is a baby kangaroo called?","Joey","Cub","Kit","Pup","Not just a Friends character."],
+["Animals","What is a group of crows called?","A murder","A flock","A parliament","A gang","Owls get the parliament."],
+["Animals","Which animal is the 'ship of the desert'?","Camel","Horse","Donkey","Yak","Rajasthan's Pushkar fair has a famous camel market."],
+["Animals","Which is the only mammal capable of true sustained flight?","Bat","Flying squirrel","Sugar glider","Colugo","The others only glide."],
+["Animals","Roughly how many hours a day does a koala sleep?","About 20","About 12","About 8","About 15","Eucalyptus leaves hardly have any energy."],
+["Geography","Which is the largest hot desert in the world?","Sahara","Thar","Gobi","Kalahari","It is about the size of the United States."],
+["Geography","Which city is nicknamed the Big Apple?","New York","Los Angeles","Chicago","Miami","The nickname is about 100 years old."],
+["Geography","In which country is Machu Picchu?","Peru","Chile","Mexico","Colombia","It was built by the Inca."],
+["Geography","Burj Khalifa is in which city?","Dubai","Abu Dhabi","Doha","Riyadh","It is the tallest building in the world."],
+["Geography","Which island is known as the Island of the Gods and is a popular honeymoon spot?","Bali","Phuket","Maldives","Langkawi","It's in Indonesia."],
+["Geography","Santorini, with its white-and-blue buildings, is in which country?","Greece","Italy","Turkey","Spain","Sunsets there are famous."],
+["Geography","Which country has the most islands in the world?","Sweden","Indonesia","Philippines","Canada","It has over 200,000 islands."],
+["Geography","What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth","It was built as a compromise between Sydney and Melbourne."],
+["Geography","Which river flows through Paris?","The Seine","The Loire","The Rhine","The Thames","A night cruise on it is practically mandatory."],
+["Geography","Which country spans the most time zones, counting overseas territories?","France","Russia","United States","China","Overseas territories give France 12."],
+["Geography","Which city hosted the 2016 Summer Olympics?","Rio de Janeiro","Buenos Aires","Madrid","Tokyo","The first Games ever held in South America."],
+["Geography","Which country is called the Land of the Rising Sun?","Japan","South Korea","China","Thailand","Its name Nihon literally means 'sun origin'."],
+["Words","What does the Hindi word 'jugaad' mean?","A clever improvised fix","A kind of dance","A festival","A cooking style","The word has even made it into business textbooks."],
+["Words","What does 'yaar' mean in everyday Hindi?","Friend","Brother","Boss","Enemy","It's used for everyone from your best friend to your auto driver."],
+/* Romance */
+["Romance","In tennis, what is a score of zero called?","Love","Nil","Zip","Blank","Possibly from the French l'oeuf, meaning egg. Possibly."],
+["Romance","What is the traditional gift for a 25th wedding anniversary?","Silver","Gold","Pearl","Paper","Gold waits until the 50th."],
+["Romance","In which Italian city is Romeo and Juliet mainly set?","Verona","Venice","Florence","Rome","Visitors still queue to stand on Juliet's balcony."],
+["Romance","What was the Greek counterpart of the Roman god Cupid?","Eros","Ares","Apollo","Hermes","Eros was the Greek god of desire."],
+["Romance","The Taj Mahal was built by Shah Jahan in memory of whom?","Mumtaz Mahal","Noor Jahan","Jodha Bai","Razia Sultan","Construction took about two decades."],
+["Romance","Which film features the song My Heart Will Go On?","Titanic","The Notebook","Ghost","Pretty Woman","Celine Dion reportedly thought it was too soft at first."],
+["Romance","Which Disney film features the song Let It Go?","Frozen","Tangled","Moana","Encanto","Sung in the shower by approximately everyone."],
+["Romance","Kintsugi is the Japanese art of mending broken pottery with what?","Gold","Silver","Clay","Glass","The idea is that breakage is part of an object's history."],
+["Art","Which painter is famous for cutting off part of his own ear?","Vincent van Gogh","Pablo Picasso","Claude Monet","Salvador Dali","He painted Starry Night."],
+["Art","Who painted the Mona Lisa?","Leonardo da Vinci","Michelangelo","Raphael","Van Gogh","It hangs in the Louvre in Paris."],
 ["Tech","In what year was the first iPhone released?","2007","2005","2009","2010","Announced in January 2007, on sale that June."],
 ["Games","Which company created Super Mario?","Nintendo","Sega","Sony","Atari","Mario debuted in Donkey Kong as a carpenter called Jumpman."],
-["Art","Kintsugi is the Japanese art of mending broken pottery with what?","Gold","Silver","Clay","Glass","The idea is that breakage is part of an object's history. Romantic, honestly."],
-["Sport","Which city hosted the 2016 Summer Olympics?","Rio de Janeiro","Buenos Aires","Madrid","Tokyo","The first Games ever held in South America."],
 ["Words","How many sides does a standard stop sign have?","Eight","Six","Five","Ten","An octagon, recognisable even from the back."],
-["Nature","What do plants absorb from the air for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen","They release oxygen in return. A healthy relationship."],
-["Pop culture","In Friends, what is Ross and Monica's surname?","Geller","Bing","Tribbiani","Buffay","Chandler Bing, Joey Tribbiani, Phoebe Buffay."],
-["Animals","Roughly how many hours a day does a koala sleep?","About 20","About 12","About 8","About 15","Eucalyptus leaves hardly have any energy. Sleeping is a strategy."],
-["Geography","Which river flows through Paris?","The Seine","The Loire","The Rhine","The Thames","A night cruise on it is practically mandatory."]
+["Nature","What do plants absorb from the air for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen","They release oxygen in return."]
 ];
 const FINAL_RAW=[
-["Geography","What is the capital of Canada?","Ottawa","Toronto","Montreal","Vancouver","It was chosen in 1857, partly as a compromise between English and French Canada."],
+["Geography","What is the capital of Canada?","Ottawa","Toronto","Montreal","Vancouver","It was chosen in 1857 as a compromise between English and French Canada."],
 ["Body","How many bones does an adult human body have?","206","180","212","300","Babies are born with around 300 that fuse over time."],
 ["Brain teaser","Which letter appears in no US state name?","Q","Z","J","X","Z is in Arizona, J in New Jersey, X in New Mexico."],
 ["Body","What is the smallest bone in the human body?","Stapes","Femur","Hyoid","Coccyx","It lives in your ear and is about three millimetres long."],
 ["History","In which year did humans first land on the Moon?","1969","1965","1971","1973","Apollo 11. Neil Armstrong stepped out first."],
-["Geography","Which country has the longest coastline in the world?","Canada","Russia","Australia","Indonesia","Over 200,000 km once you count all its islands."]
+["Geography","Which country has the longest coastline in the world?","Canada","Russia","Australia","Indonesia","Over 200,000 km once you count all its islands."],
+["Cricket","Who has scored the most runs in international cricket across all formats?","Sachin Tendulkar","Virat Kohli","Ricky Ponting","Kumar Sangakkara","He crossed 34,000 international runs."],
+["Bollywood","Which was the first Indian talkie, released in 1931?","Alam Ara","Raja Harishchandra","Mother India","Kismet","Raja Harishchandra (1913) was the first full-length silent film."],
+["History","Who built the Hawa Mahal in Jaipur?","Maharaja Sawai Pratap Singh","Maharaja Man Singh","Jai Singh II","Maharana Pratap","It was built in 1799."],
+["India","Which Indian state has the longest coastline?","Gujarat","Tamil Nadu","Andhra Pradesh","Maharashtra","More than 1,600 km."],
+["Food","Which country is the world's largest producer of mangoes?","India","China","Thailand","Mexico","A very large share of the world's mangoes comes from India."],
+["History","Which city was the capital of British India until 1911?","Calcutta","Bombay","Madras","Delhi","The capital moved to Delhi in 1911."],
+["World","Which is the largest island in the world, not counting continents?","Greenland","New Guinea","Borneo","Madagascar","It's mostly covered in ice."],
+["World","Which ocean contains the Bermuda Triangle?","Atlantic","Pacific","Indian","Arctic","It's a stretch between Florida, Bermuda and Puerto Rico."],
+["World","Which is the longest river in Asia?","Yangtze","Ganga","Mekong","Yellow River","It flows through China."],
+["Science","Which planet has the shortest day in the solar system?","Jupiter","Mercury","Mars","Saturn","A day there lasts under ten hours."],
+["Science","What is the study of earthquakes called?","Seismology","Volcanology","Geology","Meteorology","It comes from the Greek word seismos."],
+["Science","Which metal is liquid at room temperature?","Mercury","Lead","Tin","Zinc","Its symbol is Hg."],
+["Science","How many teeth does a typical adult human have?","32","28","30","36","Including the wisdom teeth."],
+["Animals","What is a group of owls called?","A parliament","A murder","A pride","A colony","Wise, naturally."],
+["Cricket","Which ground is known as the Home of Cricket?","Lord's","The Oval","Eden Gardens","MCG","It's in north London."],
+["Sport","Which sport is played at Wimbledon?","Tennis","Cricket","Golf","Badminton","The tournament is played on grass."],
+["Sport","Which Indian city hosted the first Formula 1 Indian Grand Prix in 2011?","Greater Noida","Mumbai","Bengaluru","Hyderabad","It was held at the Buddh International Circuit."],
+["India","Which dam on the Narmada is among the most famous in Gujarat?","Sardar Sarovar","Bhakra Nangal","Tehri","Hirakud","It is near the Statue of Unity."],
+["India","Which Indian monument is called the Pink Palace of Winds?","Hawa Mahal","Amer Fort","City Palace","Jantar Mantar","It has 953 small windows."],
+["India","Which river is called the Sorrow of Bihar?","Kosi","Ganga","Yamuna","Son","It floods and changes course often."],
+["Bollywood","Which film has the line 'Mere paas maa hai'?","Deewaar","Sholay","Don","Kabhi Kabhie","Shashi Kapoor says it to Amitabh Bachchan."],
+["Bollywood","Who directed Mughal-E-Azam?","K. Asif","Raj Kapoor","Bimal Roy","Guru Dutt","It took nearly 15 years to make."],
+["Music","In which year did A. R. Rahman win his Oscars?","2009","2005","2013","2001","For Slumdog Millionaire."],
+["Music","Which instrument does Zakir Hussain play?","Tabla","Sitar","Sarod","Flute","His father, Alla Rakha, was also a tabla legend."],
+["Pop culture","Who plays Tony Stark in the Marvel films?","Robert Downey Jr.","Chris Evans","Chris Hemsworth","Mark Ruffalo","His first line as Iron Man was 'I am Iron Man'."],
+["Pop culture","Which fictional city is Batman's home?","Gotham","Metropolis","Star City","Central City","Bruce Wayne lives there."],
+["Food","Which Italian city is known as the birthplace of pizza?","Naples","Rome","Milan","Venice","The margherita is named after a queen."],
+["Food","Which country is the largest producer of tea in the world?","China","India","Sri Lanka","Kenya","India is second."],
+["Language","What does 'namaste' roughly mean?","I bow to you","Good morning","Thank you","See you soon","It's a greeting and a sign of respect."],
+["History","Which battle in 1757 marked the beginning of British rule in Bengal?","Battle of Plassey","Battle of Buxar","Battle of Panipat","Battle of Haldighati","Robert Clive led the East India Company."],
+["Space","How long does sunlight take to reach Earth?","About 8 minutes","About 8 seconds","About 8 hours","About 8 days","It travels at the speed of light."]
 ];
+const DIMS={l:"Lifestyle",r:"Romance",f:"Future and values",h:"Humour and vibe",s:"Family and friends",m:"Money and priorities",k:"Knowing each other",t:"Teamwork"};
+const SC=["Not at all","A little","Somewhat","Quite a lot","Absolutely"];
+// [dimension, question, options (null = the 5-step scale), scale flag]
+const MELD=[
+["l","Perfect Saturday night:",["Biryani and a film at home","Dinner out, then a drive","Friends over, loud music","Somewhere neither of us has been"]],
+["l","Holiday style:",["Beach, a book, nothing else","City wandering and food","Mountains and early mornings","Road trip with no plan"]],
+["l","Weekend wake-up policy:",["Alarm off, sleep till noon","Up early and productive","One alarm, two snoozes","Depends on the plan"]],
+["l","Our OTT habit is closer to:",["One episode, then sleep","Binge until 3am","Rewatching comfort shows","Scrolling and never picking"]],
+["l","Chai or coffee:",["Chai, always","Coffee, always","Depends on the mood","Neither, give me a cold drink"]],
+["l","Rainy day plan:",["Pakoras and chai","A long drive","A nap","Dancing in it"]],
+["l","Cooking together looks like:",["Both cook, chaos included","One cooks, one cleans","Ordering in","Maggi and we call it dinner"]],
+["l","Movie night genre:",["Rom-com","Thriller","Comedy","Something animated"]],
+["l","Dessert order:",["Gulab jamun","Ice cream","Anything chocolate","Skip it, steal theirs"]],
+["l","Pizza topping that unites us:",["Plain cheese","Paneer tikka","Pepperoni","Corn and capsicum"]],
+["l","Favourite way to travel:",["Flight, window seat","Train, with chai","Car, with playlists","Bike, helmet hair"]],
+["l","Home style:",["Cosy and cluttered","Clean and minimal","Plants everywhere","Chaotic art gallery"]],
+["l","Phone habits:",["Always reachable","Silent, back in three hours","Notifications are the enemy","Battery at 4 per cent"]],
+["l","Fitness plan:",["Gym together","Walks and yoga","Sports with friends","We start Monday"]],
+["l","Food street we would pick:",["Chaat stalls","Momo carts","Dosa joints","Kebab lanes"]],
+["l","Car music:",["Bollywood hits","Old classics","English pop","Playlists we made together"]],
+["l","Spice level at dinner:",["Bring the heat","Medium please","Mild, I'm delicate","Heat and regret"]],
+["l","Festival we love most:",["Diwali","Holi","Navratri and Garba","Christmas and New Year"]],
+["l","Sunday evening feels like:",["Dread","Peace","Planning the week","Pretending it's Saturday"]],
+["l","Ideal morning:",["Slow chai on the balcony","Gym then breakfast","Phone in bed for an hour","Already at work"]],
+["l","Rooftop or beach:",["Rooftop with a view","Beach, feet in the water","Forest cabin","Café with great Wi-Fi"]],
+["l","Gift we'd love:",["Handmade and personal","Practical and useful","An experience, not a thing","A surprise I didn't ask for"]],
+["r","A perfect date:",["Candlelit dinner","A street food crawl","Sunset and a long walk","Staycation with room service"]],
+["r","Love language, to receive:",["Words","Time together","Gifts","Touch"]],
+["r","Public displays of affection:",["Hand-holding is plenty","A hug is fine","Not in front of anyone","Whatever happens, happens"]],
+["r","Surprise style:",["Elaborate and planned","Small and thoughtful","A spontaneous trip","Just show up with food"]],
+["r","After an argument we:",["Talk it out at once","Cool off, then talk","Go silent, then snacks","Crack a joke and move on"]],
+["r","Anniversary plan:",["A trip away","A fancy dinner","Home and a film","Recreate our first date"]],
+["r","The good morning text is:",["Every single day","When we feel like it","Memes only","Calls instead"]],
+["r","The best compliment is about:",["How I look","How I think","How I make you feel","How I handle things"]],
+["r","Our song is probably:",["A Bollywood romantic","An English ballad","Something random that stuck","We should pick one tonight"]],
+["r","On the dance floor we are:",["Full filmy","Awkward shuffle","Corner and vibes","Whatever the DJ plays"]],
+["r","Love at first sight:",["Totally believe it","Not for me","More like lust at first sight","Love at first bite"]],
+["r","A proposal should be:",["Big and public","Private and quiet","Casual, mid-conversation","A surprise on a trip"]],
+["r","Texting when apart:",["All day, constantly","A few good check-ins","Calls only","We save it for the evening"]],
+["r","A love letter would be:",["Pages long","Three lines, perfectly said","A voice note","A playlist"]],
+["h","Our humour is mostly:",["Sarcasm","Memes","Dad jokes","Roasting each other"]],
+["h","When we disagree on a film we:",["Compromise","One always wins","Pick a third option","Watch both"]],
+["h","At a quiz we would:",["Win together","Argue loudly","One answers, one fact-checks","Blame the question"]],
+["h","Our group chat role:",["The meme dealer","Replies after a day","The voice note sender","The silent reader"]],
+["h","Talent show, we do:",["A duet","A dance","Standup","A lip sync"]],
+["h","Horror film reaction:",["Both scream","One hides","Both laugh","We switch it off"]],
+["h","Our team name would be:",["Chai Pe Charcha","The Pyjama Squad","Two Idiots","Snack Overflow"]],
+["h","Lazy Sunday vibe:",["Pyjamas and Netflix","Gaming","Cooking experiments","Doing nothing, proudly"]],
+["h","Travel photos:",["Hundreds of them","One good shot","Candid only","No phone, just present"]],
+["h","If we were on a reality show:",["We win everything","We get eliminated early","We become the memes","We quit and go for biryani"]],
+["s","Meeting each other's relatives, we are:",["Charming","Nervous wrecks","Quiet and polite","Food-focused"]],
+["s","Family functions:",["We love them","Attend and leave early","Hide near the food","Only if it's a wedding"]],
+["s","Friends dropping by at short notice:",["Welcome!","Need a heads up","Weekends only","Only if I've cleaned"]],
+["s","At weddings we are:",["The dancers","The photographers","The food critics","The ones who need a break"]],
+["s","Calling parents:",["Daily, no matter what","Weekly","When something happens","They call, we answer"]],
+["s","Posting about us online:",["Often","Rarely","Only special occasions","Never, we're private"]],
+["s","Hosting a party:",["Big and loud","Small and cosy","Potluck","We'd rather go out"]],
+["s","A friend asks for money. We:",["Give without asking","Talk to each other first","Offer a smaller amount","Say no politely"]],
+["s","Neighbours:",["We know everyone","A polite nod","Only the one with the dog","Complete strangers"]],
+["s","Festival at home:",["Big family gathering","Just the two of us","Travel to relatives","Hosting friends"]],
+["m","Money style:",["Saver","Spender","Investor","Whatever is left"]],
+["m","Shared expenses:",["Split fifty-fifty","Based on income","One pays, one plans","Take turns"]],
+["m","Big purchase first:",["A house","A car","A big holiday","Investments"]],
+["m","A bonus lands. We:",["Save it","Treat ourselves","Spend on family","Invest it"]],
+["m","Splurging on food:",["Always worth it","Only on occasions","Never, cook at home","Depends on the restaurant"]],
+["m","Online shopping:",["Cart full, never buy","Impulse buyer","Sale hunter","Needs only"]],
+["m","Safe place for money:",["Gold","Stocks","Property","Index funds, boringly"]],
+["m","Wedding budget:",["Grand and filmy","Medium and meaningful","Small and intimate","Courthouse and a party"]],
+["f","In five years we live:",["Same city, bigger home","A new city","Abroad","Somewhere calm and green"]],
+["f","Career energy:",["Stable job, steady growth","Startup chaos","Freelance and freedom","Entrepreneur dreams"]],
+["f","Kids:",["Yes, soon","Yes, later","Open to it","Not for us"]],
+["f","Where we would retire:",["A hill station","A beach town","Our hometown","Wherever the Wi-Fi works"]],
+["f","Dream home:",["Apartment in a big city","House with a garden","Villa by the sea","A farm with chickens"]],
+["f","Pets in our future:",["A dog","A cat","Both","A houseplant"]],
+["f","Living with parents:",["Open to it","Sometimes","Close by, not together","Our own place"]],
+["f","If we could change one thing about our lives:",["More travel","More money","More free time","More sleep"]],
+["f","A good life is mostly about:",["Peace of mind","Achievements","Experiences","People"]],
+["f","If we won the lottery:",["Quit and travel","Keep working, buy a home","Invest and give some away","Tell nobody, change nothing"]],
+["f","Our biggest shared dream is:",["A home of our own","Seeing the world","Building something together","A calm, simple life"]],
+/* Scale questions: closeness counts, not just an exact match */
+["f","How important is living close to family?",null,1],
+["f","How important is having kids someday?",null,1],
+["f","How important is travelling every year?",null,1],
+["f","How important is owning a home?",null,1],
+["f","How ambitious are you about your career?",null,1],
+["f","How important are rituals and traditions at home?",null,1],
+["f","How important is having a big wedding?",null,1],
+["m","How important is saving money every month?",null,1],
+["m","How comfortable are you taking financial risks?",null,1],
+["m","How much do you enjoy shopping?",null,1],
+["r","How much do you love surprises?",null,1],
+["r","How often should we say 'I love you'?",null,1],
+["r","How important is celebrating anniversaries properly?",null,1],
+["r","How comfortable are you with public displays of affection?",null,1],
+["l","How tidy do you like the home?",null,1],
+["l","How much do you love detailed plans?",null,1],
+["l","How much do you enjoy trying new food?",null,1],
+["h","How competitive are you at games?",null,1],
+["h","How much do you love a good prank?",null,1],
+["s","How much alone time do you need each week?",null,1],
+["s","How much do you enjoy hosting people?",null,1],
+["s","How important is staying in touch with friends every day?",null,1],
+["s","How much do you enjoy big family gatherings?",null,1]
+];
+// Things you answer about yourself and your partner guesses. [dimension, prompt, options]
+const GUESS=[
+["k","Ideal Sunday morning",["Slow brunch","A run or the gym","Sleeping until noon","Errands done early"]],
+["k","Biggest pet peeve",["Loud chewing","Being late","A messy kitchen","Slow walkers"]],
+["k","Last meal on Earth",["Biryani","Pasta","A burger","Dessert, only dessert"]],
+["k","Most likely to cry at",["A sad film","A wedding","A dog video","Nothing. Allegedly."]],
+["k","Dream job for a day",["Astronaut","Chef","Rock star","Detective"]],
+["k","At a party they are",["The last to leave","Gone by 9:30","Hiding near the snacks","Befriending the host's dog"]],
+["k","Go-to stress relief",["Music","Food","Sleep","A walk or workout"]],
+["k","Secret talent, most likely",["Singing in the shower","Parallel parking","Cooking by instinct","Winning arguments"]],
+["k","Morning mood",["Chirpy","Grumpy until chai","Silent","Zombie"]],
+["k","Texting style",["Instant replies","Replies in three to five business days","Voice notes","Memes only"]],
+["k","Favourite season",["Spring","Monsoon","Winter","Summer"]],
+["k","First lottery purchase",["A house","Travel","Gadgets","Pay off everything"]],
+["k","Their happy place",["The beach","A forest","A café","Home, under a blanket"]],
+["k","When lost they",["Ask a stranger","Trust Google Maps","Wander proudly","Panic quietly"]],
+["k","Cooking skill, self-rated",["Michelin","Decent","Survives","Fire brigade on speed dial"]],
+["k","On a rainy day they want",["Hot chocolate","A long nap","A film","To dance in it"]],
+["k","Shower song genre",["Bollywood","Rock","English pop","Whatever is stuck in their head"]],
+["k","Their love language",["Words","Time together","Gifts","Touch"]],
+["k","How they handle a bad day",["Talk it out","Eat it away","Sleep it off","Go quiet"]],
+["k","What they do first when they wake up",["Check the phone","Drink water","Stretch","Go back to sleep"]],
+["k","Their biggest fear",["Heights","Cockroaches","Public speaking","Being forgotten"]],
+["k","If they had a free weekend",["Travel somewhere","Meet friends","Binge a show","Catch up on sleep"]],
+["k","Their guilty pleasure",["Reality TV","Fast food","Shopping sprees","Doomscrolling reels"]],
+["k","Their usual Netflix mode",["Starts three shows, finishes none","Rewatches the same one","Only new releases","Falls asleep halfway"]],
+["k","Their comfort food",["Dal chawal","Maggi","Pizza","Khichdi"]],
+["k","They are most proud of",["Their work","Their family","Their friends","Their own growth"]],
+["k","In a group trip they are the",["Planner","Photographer","Navigator","Snack manager"]],
+["k","Their dream destination",["Switzerland","Japan","Bali","Maldives"]],
+["k","Their favourite kind of movie",["Romcom","Thriller","Action","Feel-good family drama"]],
+["k","Their relationship with the alarm clock",["Wake before it rings","Snooze, snooze, snooze","Seven alarms","Wake up to calls"]],
+["k","Their driving style",["Calm and careful","Fast and confident","Nervous but trying","Prefers being driven"]],
+["k","Their social battery drains at",["Two hours","Four hours","Midnight","Never, they love it"]],
+["k","What they'd pick for a tattoo",["Something tiny","A quote","A date that matters","Nothing, ever"]],
+["k","Their phone wallpaper is likely",["A photo of us","Scenery","A pet or family","The default, who cares"]],
+["k","They'd rather give",["A big gift","A thoughtful note","A surprise outing","A homemade meal"]],
+["k","Which describes their sleep",["Out in 5 minutes","Overthinks first","Needs the fan on full","Naps all day"]],
+["k","How they react to spoilers",["Cannot stand them","Does not mind","Asks for them","Reads the ending first"]],
+["k","Their money mood",["Planner","Impulse","Saver","Cash is for other people"]],
+["k","How they deal with a long queue",["Patient","Complains politely","Leaves","Befriends someone"]],
+["k","Their introduction at a party",["Warm and chatty","Polite and brief","Waits to be introduced","Finds the pet"]],
+["k","Their first instinct when something goes wrong",["Fix it","Panic","Call someone","Make a joke"]],
+["k","Their ideal pace of life",["Fast and full","Balanced","Slow and soft","Depends on the week"]],
+["k","The one app they cannot live without",["WhatsApp","Instagram","Spotify","Maps"]],
+["k","Their favourite meal of the day",["Breakfast","Lunch","Dinner","Snacks, all day"]],
+["k","Their reaction to unexpected guests",["Excited","Slightly stressed","Hide in the room","Order food"]],
+["k","Their wedding-day dance style",["Full Bollywood","Slow dance","Group dance","Sit and watch"]],
+["k","Their bathroom singing is",["Surprisingly good","Loud and off-key","Only hums","Does not sing"]],
+["k","A childhood show they loved",["Doraemon","Shaktimaan","Pokemon","Tom and Jerry"]],
+["k","Their childhood snack",["Parle-G","Kurkure","Cadbury Gems","Frooti and namkeen"]],
+["k","How they travel with luggage",["Packs a day before","Packs the night before","Packs on the way","Overpacks everything"]],
+["k","What they do on hold with customer care",["Waits patiently","Rants to me","Hangs up","Plays a game"]],
+["k","If they could master one skill",["Cooking","Playing guitar","Dancing","Speaking five languages"]],
+["k","Their opinion of pineapple on pizza",["Delicious","Crime","Tried it, regretted it","Never tried"]],
+["k","Their New Year's resolution record",["Keeps them","Forgets by January 10","Never makes any","Makes ten"]],
+["k","Their driving music",["Bollywood","Punjabi hits","English","Podcasts"]],
+["k","Their sleeping position",["On the side","On the back","On the stomach","Takes the entire bed"]],
+["k","They'd rather lose",["Their phone","Their wallet","Their keys","Their WiFi"]],
+["k","What they notice first about a new place",["The food","The people","The decor","The washrooms"]],
+["k","How they celebrate a win",["Dinner out","A call to family","A quiet smile","A big party"]],
+["k","How they celebrate the weekend",["Sleep in","Go out","Catch up on work","Do nothing and feel guilty"]],
+["k","In the kitchen they are",["Head chef","Sous chef","Taster","Dishwasher"]],
+["k","Their coffee order",["Cold coffee","Cappuccino","Filter coffee","Tea instead"]],
+["k","Their weekend morning snack",["Poha","Paratha","Cereal","Toast and chai"]],
+["k","How they handle criticism",["Takes it well","Needs time","Gets defensive","Jokes it off"]],
+["k","What they secretly love",["Cheesy songs","Cartoons","Reality TV","Old Bollywood"]],
+["k","How they sing in the car",["Full performance","Quiet hum","Only the chorus","They don't"]],
+["k","If they were an animal",["Cat","Dog","Panda","Owl"]],
+["k","Their definition of a perfect night in",["A film and food","A game night","Cooking something new","Doing separate things, together"]]
+];
+// [text, dimension for sync when you agree, level 0-2]
 const HOT=[
-{t:"get us lost with total confidence"},{t:"cry at an advert"},{t:"fall asleep during a film"},
-{t:"forget where the car is parked"},{t:"reply to a text in three to five business days"},
-{t:"win an argument by simply being louder"},{t:"adopt a stray animal on impulse"},
-{t:"say \"I'm fine\" while clearly not fine"},{t:"chat to a stranger for twenty minutes"},
-{t:"spend forty minutes choosing what to watch"},{t:"steal the blanket"},{t:"eat the last bite without asking"},
-{t:"survive a zombie apocalypse"},{t:"become famous for something weird"},{t:"plan a surprise and accidentally spoil it"},
-{t:"be late to their own birthday"},{t:"buy something absurd online at 2am"},{t:"laugh at the worst possible moment"},
-{t:"start a hobby and quit within a week"},{t:"remember every anniversary"},{t:"say \"I told you so\" and mean it"},
-{t:"dance in the kitchen when nobody's watching"},{t:"keep a secret snack stash"},{t:"apologise first"},
-{t:"be the better flirt",l:1},{t:"blush first",l:1},{t:"plan the more romantic date",l:1},{t:"steal a kiss in public",l:2}
+{t:"get us lost with total confidence",d:"h"},{t:"cry at an advert",d:"r"},{t:"fall asleep during a film",d:"h"},
+{t:"forget where the car is parked",d:"h"},{t:"reply to a text in three to five business days",d:"h"},
+{t:"win an argument by simply being louder",d:"h"},{t:"adopt a stray animal on impulse",d:"f"},
+{t:"say \"I'm fine\" while clearly not fine",d:"r"},{t:"chat to a stranger for twenty minutes",d:"s"},
+{t:"spend forty minutes choosing what to watch",d:"l"},{t:"steal the blanket",d:"l"},{t:"eat the last bite without asking",d:"l"},
+{t:"survive a zombie apocalypse",d:"h"},{t:"become famous for something weird",d:"h"},{t:"plan a surprise and accidentally spoil it",d:"r"},
+{t:"be late to their own birthday",d:"l"},{t:"buy something absurd online at 2am",d:"m"},{t:"laugh at the worst possible moment",d:"h"},
+{t:"start a hobby and quit within a week",d:"l"},{t:"remember every anniversary",d:"r"},{t:"say \"I told you so\" and mean it",d:"h"},
+{t:"dance in the kitchen when nobody's watching",d:"h"},{t:"keep a secret snack stash",d:"l"},{t:"apologise first",d:"r"},
+{t:"become a food blogger",d:"l"},{t:"get recognised by a stranger as 'that person from the reel'",d:"h"},
+{t:"cry at the end of a Karan Johar film",d:"r"},{t:"keep a spreadsheet for a holiday",d:"l"},{t:"fall for a scam call",d:"m"},
+{t:"argue with an auto driver for ten rupees",d:"m"},{t:"call their mother first with good news",d:"s"},
+{t:"be the designated driver at every outing",d:"l"},{t:"start a business",d:"f"},{t:"move abroad for work",d:"f"},
+{t:"take the family WhatsApp group seriously",d:"s"},{t:"snooze the alarm six times",d:"l"},{t:"remember every birthday",d:"s"},
+{t:"turn every movie into a debate",d:"h"},{t:"arrive an hour early to the airport",d:"l"},{t:"do a full skincare routine",d:"l"},
+{t:"get emotional at a farewell",d:"s"},{t:"order the same thing at every restaurant",d:"l"},{t:"be the first to book a holiday",d:"f"},
+{t:"quote Bollywood dialogue in real conversations",d:"h"},{t:"binge a whole season in one night",d:"l"},
+{t:"have a meltdown over a delayed delivery",d:"h"},{t:"make friends on a train in five minutes",d:"s"},
+{t:"overpack for a weekend trip",d:"l"},{t:"get lost in a mall",d:"h"},{t:"forget their own phone number",d:"h"},
+{t:"keep every old gift we ever gave",d:"r"},{t:"win a dance-off at a wedding",d:"h"},{t:"stay calm in an emergency",d:"f"},
+{t:"cancel plans at the last minute",d:"s"},{t:"talk to the plants",d:"h"},{t:"save the best bite for last",d:"l"},
+{t:"start a savings plan and actually stick to it",d:"m"},{t:"read the terms and conditions",d:"m"},
+{t:"believe every forwarded message",d:"h"},{t:"watch a film trailer ten times",d:"h"},{t:"cheer loudest at a cricket match",d:"h"},
+{t:"take a thousand photos on holiday",d:"l"},{t:"become a millionaire first",d:"m"},{t:"stay friends with all their exes",d:"s"},
+{t:"organise the next family trip",d:"s"},{t:"bring home a stray cat",d:"f"},{t:"order dessert before the main course",d:"l"},
+{t:"laugh at their own jokes",d:"h"},{t:"practise a speech in the mirror",d:"h"},{t:"take the longest shower",d:"l"},
+{t:"learn a new language for fun",d:"f"},{t:"run a marathon",d:"f"},
+{t:"be the better flirt",d:"r",l:1},{t:"blush first",d:"r",l:1},{t:"plan the more romantic date",d:"r",l:1},
+{t:"fall in love at first sight",d:"r",l:1},{t:"write the better love letter",d:"r",l:1},{t:"get jealous first",d:"r",l:1},
+{t:"steal a kiss in public",d:"r",l:2},{t:"be the first to say 'I love you'",d:"r",l:1},{t:"remember our first date in detail",d:"r",l:1},
+{t:"slow dance in the living room at midnight",d:"r",l:1},{t:"call the other 'jaanu' in front of friends",d:"r",l:1}
 ];
-const RAPID=["Romantic films","Things in a kitchen drawer","Countries starting with S","Pizza toppings","Things that are red","Songs with a colour in the title","Disney characters","Things you pack for a beach holiday","Cities in Europe","Fruits","Famous couples, real or fictional","Ice cream flavours","Board and card games","Things you do on a first date","Words that rhyme with love or heart","Things you'd find in a bedroom","Animals with four legs","Things that can be sliced"];
-const DRAW=["Our first date","A romantic dinner","Spaghetti","Airport security","A snoring dog","Wedding cake","A traffic jam","Sunrise over mountains","A picnic","A sleeping cat","A cactus","A pizza slice","A bicycle","A rollercoaster","A rocket ship","A ghost","A campfire","A birthday cake","Sneezing","Sunglasses","A honeymoon in Paris","A lighthouse"];
-const LIES=["your childhood","food and eating","places you've travelled","things you did before we met","your school days","surprising skills","embarrassing moments","your family's traditions","your weirdest job or hobby","your first impression of each other"];
-// l: 0 sweet, 1 flirty, 2 spicy
+const RAPID=["Romantic films","Things in a kitchen drawer","Countries starting with S","Pizza toppings","Things that are red","Songs with a colour in the title","Disney characters","Things you pack for a beach holiday","Cities in Europe","Fruits","Famous couples, real or fictional","Ice cream flavours","Board and card games","Things you do on a first date","Words that rhyme with love or heart","Things in a bedroom","Animals with four legs","Things that can be sliced",
+"Bollywood heroes","Bollywood heroines","Indian street foods","Indian states","Cricketers","IPL teams","Things you'd find at an Indian wedding","Songs by Arijit Singh","Indian sweets","Things you'd find in a Mumbai local","Things in an Indian grandmother's cupboard","Indian cities","Netflix and OTT shows","Things you'd say to a rickshaw driver","Dosa varieties and South Indian dishes","Bollywood villains","Hindi film titles with 'dil'","Indian festivals","Things you'd find on a road trip","Things that are yellow","Indian rivers","Things with wheels","Famous Khans, Kapoors and Kumars","Things you'd pack for a trek","Reasons to be late","Brands of chips or biscuits","Hogwarts spells and characters","Marvel and DC characters","K-pop groups and singers","Indian beverages","Things on a Swiggy order","Instagram trends","Things that go with chai","Animals in the zoo","Famous Taylors, Johns and Davids","Types of dance","Languages spoken in India"];
+const DRAW=["Our first date","A romantic dinner","Spaghetti","Airport security","A snoring dog","Wedding cake","A traffic jam","Sunrise over mountains","A picnic","A sleeping cat","A cactus","A pizza slice","A bicycle","A rollercoaster","A rocket ship","A ghost","A campfire","A birthday cake","Sneezing","Sunglasses","A honeymoon in Paris","A lighthouse",
+"An auto-rickshaw","Chai on a rainy day","Shah Rukh Khan's open-arms pose","A plate of biryani","Rasgulla","A cricket six","A packet of Maggi","A wedding baraat","A Mumbai local","Golgappa","A selfie at the Taj Mahal","A Diwali diya","Holi colours","A dosa","Working from home","Spotify Wrapped","An Instagram reel","A WhatsApp family group","Ganesh Chaturthi","A kite festival","A temple bell","A jalebi","A scooter with three people","Filter coffee","A mango","A monsoon umbrella","A Bollywood dance move","Sacred Games villain pose","A cricket stadium","A chaiwala","A roadside momo stall","A rooftop at night","Barbie in pink","Iron Man","A birthday surprise","A beach in Goa","A train window","A friends reunion","A New Year countdown","A hill station","A houseboat in Kerala","A mehendi design","A camel in Rajasthan","Netflix and chill (clean version)","Our dream home","A kitten in a box","A long-distance video call","A red rose","A heart made of two hands","A late-night snack run","A bus ride","A haircut gone wrong","A birthday gift wrapped badly"];
+const LIES=["your childhood","food and eating","places you've travelled","things you did before we met","your school days","surprising skills","embarrassing moments","your family's traditions","your weirdest job or hobby","your first impression of each other","your college days","your superstitions","things you've broken","festivals and weddings","your phone and social media","friends you've lost touch with","your secret talents","a time you got really lucky","a time you got really scared","your first job","your most unusual meal","your worst haircut","the films you secretly love","something you did on a dare","your earliest memory","a trip that went wrong","a celebrity or famous person you met","a tiny lie you once told","your teenage crushes","your relationship with exams"];
+// k: kind, l: level (0 sweet, 1 flirty, 2 spicy), t: text
 const DARES=[
 {k:"TRUTH",l:0,t:"What is a small thing I do that always makes you smile?"},
 {k:"TRUTH",l:0,t:"What was your honest first impression of me?"},
 {k:"TRUTH",l:0,t:"Which memory of us do you replay on a bad day?"},
 {k:"TRUTH",l:0,t:"Which of my habits have you secretly adopted?"},
 {k:"TRUTH",l:0,t:"What have you been meaning to thank me for?"},
+{k:"TRUTH",l:0,t:"What is one thing I taught you without realising?"},
+{k:"TRUTH",l:0,t:"When did you first feel at home with me?"},
+{k:"TRUTH",l:0,t:"What is your favourite thing about how we handle fights?"},
+{k:"TRUTH",l:0,t:"Which of our inside jokes is your favourite, and where did it start?"},
+{k:"TRUTH",l:0,t:"What is something you were afraid to tell me in the beginning?"},
+{k:"TRUTH",l:0,t:"What small ritual of ours would you never give up?"},
+{k:"TRUTH",l:0,t:"What is a fear you've never fully told me about?"},
+{k:"TRUTH",l:0,t:"What is one thing you'd like us to do together this year that we haven't yet?"},
+{k:"TRUTH",l:0,t:"Which of our trips or outings is your favourite memory, and why?"},
+{k:"TRUTH",l:0,t:"What is something about your family that shaped who you are with me?"},
+{k:"TRUTH",l:0,t:"What do you think I worry about most?"},
+{k:"TRUTH",l:0,t:"What is the kindest thing someone did for you that I might not know about?"},
+{k:"TRUTH",l:0,t:"What is a compliment you want to hear more of?"},
+{k:"TRUTH",l:0,t:"Which Bollywood couple do you think we are most like?"},
+{k:"TRUTH",l:0,t:"What do you want us to still be doing ten years from now?"},
 {k:"DARE",l:0,t:"Give your partner a compliment that has nothing to do with looks."},
 {k:"DARE",l:0,t:"Impersonate your partner for 20 seconds. They score the accuracy."},
 {k:"DARE",l:0,t:"Slow dance for 20 seconds. No music. Full commitment."},
 {k:"DARE",l:0,t:"Write a one-line poem about your partner and perform it dramatically."},
 {k:"DARE",l:0,t:"Make your partner laugh within 20 seconds, without touching them."},
 {k:"DARE",l:0,t:"Re-enact the moment you first met, with dialogue."},
+{k:"DARE",l:0,t:"Say 'Kuch kuch hota hai' in three different emotions."},
+{k:"DARE",l:0,t:"Do your best aunty-gossip voice and describe your partner's last outfit."},
+{k:"DARE",l:0,t:"Perform the DDLJ train scene, Raj and Simran style. Your partner is Simran."},
+{k:"DARE",l:0,t:"Narrate your partner's day like a cricket commentator."},
+{k:"DARE",l:0,t:"Describe your relationship as a Bollywood title with a tagline."},
+{k:"DARE",l:0,t:"Hold a straight face while your partner tells you three silly jokes."},
+{k:"DARE",l:0,t:"Do a 30-second stand-up set about your partner. Be kind. Ish."},
+{k:"DARE",l:0,t:"Mimic your partner's most common phrase until they laugh."},
+{k:"DARE",l:0,t:"Dedicate a song to your partner and sing the chorus, loudly."},
+{k:"DARE",l:0,t:"Pretend to be a chai-wala trying to sell your partner a cup of tea."},
+{k:"DARE",l:0,t:"Make up a three-line rap about your partner."},
+{k:"DARE",l:0,t:"Recreate a famous film pose together without speaking."},
+{k:"DARE",l:0,t:"Name 10 things you love about your partner in 30 seconds."},
+{k:"DARE",l:0,t:"Do a dramatic Hindi TV serial reaction to something your partner says."},
 {k:"TRUTH",l:1,t:"What is your favourite outfit of mine, and why?"},
 {k:"TRUTH",l:1,t:"What is the most romantic thing I've done that I probably don't know about?"},
 {k:"TRUTH",l:1,t:"Describe a perfect date night with me, start to finish."},
 {k:"TRUTH",l:1,t:"When do you find me most attractive? Be specific."},
 {k:"TRUTH",l:1,t:"What is one thing you'd love me to do more often?"},
+{k:"TRUTH",l:1,t:"What was the first thing you noticed about me?"},
+{k:"TRUTH",l:1,t:"What do you secretly love when I get jealous, or wish I did?"},
+{k:"TRUTH",l:1,t:"What is your favourite physical feature of mine, other than the obvious?"},
+{k:"TRUTH",l:1,t:"If I could plan a date with no limits, what should it be?"},
+{k:"TRUTH",l:1,t:"What song reminds you most of me?"},
+{k:"TRUTH",l:1,t:"What is something I wear that you'd like me to wear more?"},
+{k:"TRUTH",l:1,t:"When did you realise you were really into me?"},
+{k:"TRUTH",l:1,t:"Which moment of ours would you watch again like a film?"},
+{k:"TRUTH",l:1,t:"What's a text from me that made your whole day?"},
 {k:"DARE",l:1,t:"Whisper your favourite thing about your partner in their ear."},
 {k:"DARE",l:1,t:"Give a 30-second shoulder or hand massage."},
 {k:"DARE",l:1,t:"Say something sweet in your most dramatic film-trailer voice."},
 {k:"DARE",l:1,t:"Hold eye contact for 20 seconds without laughing."},
 {k:"DARE",l:1,t:"Kiss your partner somewhere unexpected: hand, forehead, shoulder."},
 {k:"DARE",l:1,t:"Name the song for the soundtrack of your love story, then hum the chorus."},
+{k:"DARE",l:1,t:"Sing a romantic Hindi song line to your partner like a movie hero."},
+{k:"DARE",l:1,t:"Send your partner your best love note in under 20 seconds."},
+{k:"DARE",l:1,t:"Describe your partner's best feature in the style of a food review."},
+{k:"DARE",l:1,t:"Give your partner a nickname you've never used and explain it."},
+{k:"DARE",l:1,t:"Share a memory of your partner that you've never told them."},
+{k:"DARE",l:1,t:"Plan a surprise for tomorrow and reveal a clue only."},
+{k:"DARE",l:1,t:"Dance like it's the last song at a wedding, with your partner."},
 {k:"TRUTH",l:2,t:"What is the most attractive thing I do without realising it?"},
 {k:"TRUTH",l:2,t:"What was the moment you first wanted to kiss me?"},
 {k:"TRUTH",l:2,t:"What is something small I could do tonight that would make you melt?"},
 {k:"TRUTH",l:2,t:"What is a trip or date you secretly daydream about for us?"},
+{k:"TRUTH",l:2,t:"What is a fantasy date that would make you blush to say out loud?"},
+{k:"TRUTH",l:2,t:"What is the most romantic place you could imagine kissing me?"},
+{k:"TRUTH",l:2,t:"What is something you have always wanted to try with me?"},
+{k:"TRUTH",l:2,t:"What do I do that gives you butterflies, even now?"},
 {k:"DARE",l:2,t:"Kiss for ten seconds. Slowly. Don't peek at the clock."},
 {k:"DARE",l:2,t:"Write a word on your partner's back with one finger. They guess it."},
 {k:"DARE",l:2,t:"Plan the next date night in 20 seconds as a smooth late-night radio host."},
 {k:"DARE",l:2,t:"Tell your partner three things you find irresistible about them. No repeats."},
 {k:"DARE",l:2,t:"Forehead to forehead for 20 seconds. Breathe together. No talking."},
-{k:"DARE",l:2,t:"Whisper the most romantic sentence you can invent. Partner rates it."}
+{k:"DARE",l:2,t:"Whisper the most romantic sentence you can invent. Partner rates it."},
+{k:"DARE",l:2,t:"Give a one-minute hand-and-wrist massage with full eye contact."},
+{k:"DARE",l:2,t:"Tell a short, flirty story of how you'd seduce your partner on a rainy night."},
+{k:"DARE",l:2,t:"Kiss your partner as if you've just come back from a year abroad."},
+{k:"DARE",l:2,t:"Walk across the room as if it's a slow-motion Bollywood entry."}
 ];
-const MELD_YES=["Telepathy confirmed.","Same brain, apparently.","Suspiciously in sync.","Scientists are baffled.","This is how it starts, and also how it continues."];
-const MELD_NO=["Plot twist. Someone has been faking it.","Different answers. Same sofa.","Defend your pick. Fifteen seconds each.","Opposites attract. Allegedly.","The jury is still deliberating."];
-const FLAVOUR={
- hot:["Sync is bumped. Awkward silence is free.","Both pointing at each other. Classic.","The record will show this."],
+const ENCORE=[
+["r","Pick our perfect date night:",["Dinner and a long walk","A film marathon at home","A trip somewhere new","Street food and dancing"]],
+["r","The better love song:",["A Bollywood classic","A current pop hit","An old ballad","A song we haven't heard yet"]],
+["l","A free weekend, we choose:",["Sleep","Go out","Travel","Stay in and cook"]],
+["f","The next big thing we should do together:",["Take a trip abroad","Get a pet","Start a project","Move in together or upgrade the home"]],
+["h","Which is more us?",["Chai and gossip","Coffee and memes","Beer and music","Dessert and silence"]],
+["r","The best surprise:",["A trip","A note","A dinner","A gift"]],
+["l","Movie night snack:",["Popcorn","Chips","Samosas","Ice cream"]],
+["s","Who should we call first with great news?",["Mum","Dad","Best friend","Siblings"]],
+["m","A pay rise should mean:",["A holiday","A gadget","Savings","A gift for family"]],
+["h","A shared hobby we should try:",["Dance classes","Cooking classes","Trekking","Painting"]],
+["l","Our ideal morning:",["Chai in bed","Breakfast out","Gym","Sleep"]],
+["r","Dancing in the rain is:",["A must","Cute but cold","Overrated","Only with chai after"]],
+["f","Dream setting for a home:",["A city skyline","A quiet suburb","The mountains","The sea"]],
+["h","The soundtrack of our road trip:",["Old Hindi songs","Punjabi pop","English rock","Our playlist"]],
+["l","Our favourite kind of chaos:",["A last-minute trip","A big party","A kitchen experiment","A messy home"]],
+["r","The way to say 'I love you':",["Say it out loud","Cook for them","Plan something","Hold their hand"]],
+["s","Best way to meet friends:",["Dinner","A game night","A trip","A quick coffee"]],
+["h","If we were a Bollywood film:",["Rom-com","Road movie","Family drama","Action comedy"]],
+["m","Treat yourself budget:",["Weekly","Monthly","Only on occasions","Whenever the heart wants"]],
+["f","What matters most in a home:",["Space","Light","Location","Kitchen"]],
+["l","Favourite season for us:",["Monsoon","Winter","Summer","Spring"]],
+["r","The better anniversary gift:",["A handmade scrapbook","A weekend away","A framed photo","Jewellery or a watch"]],
+["h","A superpower we'd share:",["Teleportation","Mind reading","Time travel","Invisibility"]],
+["s","Who is the better host?",["Me","You","Both equal","Neither, we order in"]]
+];
+const MELD_YES=["Telepathy confirmed.","Same brain, apparently.","Suspiciously in sync.","Scientists are baffled.","This is how it starts, and also how it continues.","The universe has no further questions.","Two people, one thought."];
+const MELD_NO=["Plot twist. Someone has been faking it.","Different answers. Same sofa.","Defend your pick. Fifteen seconds each.","Opposites attract. Allegedly.","The jury is still deliberating.","Interesting. Very interesting.","Chai pe charcha, please."];
+const MELD_CLOSE=["So close. A rounding error.","Neighbours on the scale. Nicely done.","One notch apart. Practically married.","Almost the same brain."];
+const DIMLINES={
+ l:["Your lifestyles clash like a pop playlist and a ghazal.","Compatible in the day-to-day, with some quirks to negotiate.","Same rhythm. You could share a toothbrush holder happily."],
+ r:["Romance is a work in progress. Plan a date.","Warm and getting there. A few more surprises will help.","Properly romantic. This is the stuff of films."],
+ f:["Your futures need a proper conversation.","Pointing the same way, with some details to settle.","Aligned on the big stuff. Rare, and valuable."],
+ h:["Your humour needs a translator.","You make each other laugh, most of the time.","The same sense of humour. Dangerous at a wedding."],
+ s:["Family and friends pull you in different directions.","You mostly see the world the same way.","You'd both rather be with the same people. Easy."],
+ m:["Money is where you differ. Start the chat early.","Mostly aligned, with some compromises.","Money-wise, you speak the same language."],
+ k:["You have a lot more to learn about each other. That's the fun part.","You know each other well, with room for surprises.","You know each other scarily well."],
+ t:["Teamwork needs practice and snacks.","You work well together under pressure.","A dream team."]
+};
+const DIMTALK={
+ l:["What is one daily habit of mine that you'd secretly like to try?","What would our perfect ordinary Tuesday look like?","Which of our routines should we change this month?"],
+ r:["What is one small romantic gesture you'd love more of?","When do you feel most loved by me?","What should our next date night be, with no budget?"],
+ f:["Where do you see us in five years, honestly?","What is one thing you hope we never compromise on?","What big thing do we need to talk about but keep postponing?"],
+ h:["What is the funniest thing we've done together?","What is a joke of mine that never gets old for you, and one that does?","What should be our inside joke of the year?"],
+ s:["How do you feel about how we split time between family and each other?","What would you change about how we handle family events?","Who is the friend you'd most like us to see more?"],
+ m:["What does financial security mean to you?","What is one money habit of mine you'd like us to change together?","What would we do with a surprise windfall?"],
+ k:["What is something about you I might have wrong?","What do you think I'd say is your biggest dream?","What is a question about me you've always wanted to ask?"],
+ t:["What did we do well as a team recently?","Where do you want more help from me?","What project could we take on together?"]
 };
 const R={
- meld:{title:"Mind Meld",tag:"Teamwork",lede:"Pick the same answer and you both score. Pick different ones and you owe each other a defence.",rules:["You each choose in secret, on your own screen.","A match scores +2 each and lifts your Sync meter.","No hints over the call. No eyebrows either."],run:runMeld},
+ meld:{title:"Mind Meld",tag:"Teamwork",lede:"Pick the same answer and you both score. Pick different ones and you owe each other a defence.",rules:["You each choose in secret, on your own screen.","An exact match scores +2 each. On scale questions, one step apart still earns +1.","Every answer moves your Sync meter, area by area. No hints over the call."],run:runMeld},
  trivia:{title:"Brain Duel",tag:"Head to head",lede:"Real trivia, real stakes. You alternate questions. Miss one and your partner can steal it.",rules:["15 seconds. Answer in under 5 for a speed bonus.","Three correct in a row triggers a streak bonus.","Use your 50/50 or Double before you answer. Double wins twice as much and costs 1 if you miss."],run:runTrivia},
  guess:{title:"Guess Me",tag:"How well do you know them",lede:"One of you answers about yourself in secret. The other tries to read your mind.",rules:["Answer honestly. Your partner then guesses.","A correct guess scores +3, and the answerer gets +1 for being so readable.","Roles swap every question."],run:runGuess},
  hot:{title:"Point Fingers",tag:"Teamwork",lede:"Who is more likely to...? You both point at once, and neither sees the other's choice first.",rules:["Tap Me, or tap your partner. Answers stay hidden until you both lock in.","Same verdict scores +1 each and goes on the permanent record.","Disagreement is allowed. Litigation is encouraged."],run:runHot},
@@ -409,6 +940,7 @@ const R={
  draw:{title:"Draw It",tag:"Teamwork",lede:"Teamwork with questionable artistic talent.",rules:["The drawer sees a secret word and draws it. The guesser watches live and shouts guesses on the call.","The guesser taps Got it. A faster guess pays both of you more.","45 seconds each. Your art goes in the gallery."],run:runDraw},
  dare:{title:"Truth or Tease",tag:"Cards",lede:"Three cards, face down. Pick one and own it, on camera.",rules:["Do the dare or answer the truth, properly.","Your partner rates your performance in hearts. Hearts are your points.","Pass once for free. After that, chickening out costs a point."],run:runDare},
  lies:{title:"Two Truths and a Lie",tag:"Bluffing",lede:"Look into the camera and mislead them. Gently.",rules:["Tell three things out loud on the call. Two true, one false.","The guesser picks the lie on their screen.","Fool them for +3. Catch the lie for +3."],run:runLies},
+ encore:{title:"Soulmate Encore",tag:"Unlocked at 70% sync",lede:"You earned this. Three lightning questions, and only an exact match scores.",rules:["Pick in secret, same as Mind Meld.","An exact match is worth +4 each.","It counts toward your sync meter too."],run:runEncore,cta:"Let's go"},
  final:{title:"Double or Nothing",tag:"Finale",lede:"One last question. Wager what you dare, and answer in secret.",rules:["Pick a wager first. You see only the category.","Right wins your wager. Wrong loses it.","Scores are revealed together. Brace."],run:runFinal,cta:"Bring it on"}
 };
 const HEAT=[["Sweet","Warm and wholesome"],["Flirty","Raised eyebrows"],["Spicy","Tasteful, but bring water"]];
@@ -459,7 +991,7 @@ function peersChanged(){
   const me=ps.find(p=>p.sameTab);
   NET.full=!!me&&named.length>2&&named.indexOf(me)>=2;
   const pr=named.find(p=>!p.isMe);
-  NET.partner=pr?{name:String(pr.presence.n).slice(0,14)}:null;
+  NET.partner=pr?{name:String(pr.presence.n).slice(0,14),b:pr.presence.b}:null;
   if(pr){ingest(pr.presence.L);if(NET.liveCb)NET.liveCb(pr.presence)}
   const a=qs('#away'); if(a){a.hidden=!NET.started||!!NET.partner;a.textContent=`${S?S.p[OT()].name:'Your partner'} has dropped off. Waiting for them to come back.`}
   if(NET.onChange)NET.onChange();
@@ -509,21 +1041,27 @@ async function connect(role,code,name){
 }
 
 /* ---------- state ---------- */
+const HARM=[40,60,80],ENCORE_AT=70;
+const LEVELS=[[0,"Just Matched"],[40,"Texting Every Day"],[100,"Officially Dating"],[180,"Partners in Crime"],[300,"Same Brain Cell"],[500,"Written in the Stars"]];
+const lvl=xp=>{let i=0;LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k});return i};
+function bondLoad(){try{return JSON.parse(localStorage.getItem('bu3')||'null')||{}}catch(e){return {}}}
+function bondSave(o){try{localStorage.setItem('bu3',JSON.stringify(o))}catch(e){}}
 function mk(i,name){return {i,name,score:0,streak:0,best:0,pu:{fifty:1,dbl:1,pass:1},st:{tc:0,tt:0,tms:0,gr:0,gt:0,dd:0,ds:0,hearts:0,rf:0,fool:0,spot:0}}}
 function newGame(cfg){
   const quick=cfg.len==='quick';
   S={cfg,quick,heat:cfg.heat,r:0,
-    plan:quick?['meld','trivia','guess','rapid','dare','final']:['meld','trivia','guess','hot','rapid','draw','dare','lies','final'],
-    p:[mk(0,cfg.names[0]),mk(1,cfg.names[1])],sync:{hit:0,total:0},pools:{},verdicts:[],accused:[0,0],gallery:[]};
+    plan:quick?['meld','trivia','guess','rapid','dare','encore','final']:['meld','trivia','guess','hot','rapid','draw','dare','lies','encore','final'],
+    p:[mk(0,cfg.names[0]),mk(1,cfg.names[1])],dim:{},syncN:0,mis:[],harm:[],used:{},encoreDone:false,verdicts:[],accused:[0,0],gallery:[]};
   seedRng(cfg.seed);
   qs('#hud').hidden=false; buildHud();
 }
-function bank(key){
+function bankRaw(key){
   switch(key){
-    case'meld':return MELD.map(([q,o])=>({q,o}));
-    case'guess':return GUESS.map(([q,o])=>({q,o}));
-    case'trivia':return TRIVIA_RAW.map(mkTri);
-    case'final':return FINAL_RAW.map(mkTri);
+    case'meld':return MELD.map(([d,q,o,sc])=>({d,q,o:o||SC,sc:!!sc}));
+    case'guess':return GUESS.map(([d,q,o])=>({d,q,o}));
+    case'encore':return ENCORE.map(([d,q,o])=>({d,q,o}));
+    case'trivia':return TRIVIA_RAW;
+    case'final':return FINAL_RAW;
     case'hot':return HOT.filter(h=>(h.l||0)<=S.heat);
     case'rapid':return RAPID;
     case'draw':return DRAW;
@@ -532,22 +1070,48 @@ function bank(key){
   }
 }
 function mkTri(r){const opts=shuf([0,1,2,3]);return {cat:r[0],q:r[1],o:opts.map(i=>r[2+i]),a:opts.indexOf(0),f:r[6]}}
-function take(key,n){const out=[];while(out.length<n){if(!S.pools[key]||!S.pools[key].length)S.pools[key]=shuf(bank(key));out.push(S.pools[key].pop())}return out}
-const syncPct=()=>S.sync.total?Math.round(S.sync.hit/S.sync.total*100):0;
+// Deck order is fixed per couple, and a cursor moves forward every game, so questions do not repeat until a deck runs out.
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function prng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function perm(n,seed){const r=prng(seed),a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function take(key,n){
+  const b=bankRaw(key),order=perm(b.length,hash(key+':'+S.cfg.ds)),start=(S.cfg.cur&&S.cfg.cur[key])||0,out=[];
+  S.used[key]=S.used[key]||0;
+  for(let i=0;i<n;i++){const x=b[order[(start+S.used[key])%b.length]];out.push(key==='trivia'||key==='final'?mkTri(x):x);S.used[key]++}
+  return out;
+}
+
+/* ---------- sync: the compatibility meter ---------- */
+function syncPct(){
+  const ks=Object.keys(S.dim); if(!ks.length)return 0;
+  return Math.round(ks.reduce((a,k)=>a+S.dim[k].hit/S.dim[k].total,0)/ks.length*100);
+}
+// v is 0 to 1: how closely you matched on this dimension.
+function addSync(d,v){
+  const x=S.dim[d]||(S.dim[d]={hit:0,total:0}); x.hit+=v; x.total++; S.syncN++;
+  const pct=syncPct();
+  setTimeout(()=>{const e=qs('#sd');if(e){e.textContent=`${DIMS[d]}: ${v>=1?'in sync':v>0?'close':'apart'}`;e.className='sd '+(v>=1?'up':v>0?'mid':'dn')}},0);
+  if(S.syncN>=6)HARM.forEach(t=>{if(pct>=t&&!S.harm.includes(t)){S.harm.push(t);award(0,3,2200);award(1,3,2200);setTimeout(()=>toast(`Harmony bonus. ${t}% in sync, +3 each.`),2200)}});
+  if(pct>=ENCORE_AT&&!S.encoreHinted&&S.plan.includes('encore')){S.encoreHinted=true;setTimeout(()=>toast('70% sync. The Soulmate Encore is on if you hold it.'),2600)}
+}
+function toast(msg){const e=qs('#toast');if(!e)return;e.textContent=msg;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 
 /* ---------- scoreboard ---------- */
 function buildHud(){
   const h=qs('#hud'), y=i=>i===ME?'<span class="you">you</span>':'';
   h.innerHTML=`<div class="hp c0" id="hp0"><span class="hn">${esc(S.p[0].name)}</span>${y(0)}<span class="hs" id="sc0">0</span><span class="hk" id="sk0"></span></div>
-  <div class="hm"><span id="hr"></span><div class="sync"><i id="sy"></i></div><span id="hl"></span></div>
-  <div class="hp c1 right" id="hp1"><span class="hk" id="sk1"></span><span class="hs" id="sc1">0</span>${y(1)}<span class="hn">${esc(S.p[1].name)}</span></div>`;
+  <div class="hm"><span id="hr"></span></div>
+  <div class="hp c1 right" id="hp1"><span class="hk" id="sk1"></span><span class="hs" id="sc1">0</span>${y(1)}<span class="hn">${esc(S.p[1].name)}</span></div>
+  <div class="syncrow" id="srow"><span class="sl">Sync</span><div class="sbar"><i id="sy"></i>${HARM.map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%" title="Reach ${ENCORE_AT}% to unlock the Soulmate Encore">\u2605</b></div><span id="hl">0%</span></div>
+  <div class="sd" id="sd">Answer together to fill the meter. ${ENCORE_AT}% unlocks the Encore.</div>`;
   updHud();
 }
 function updHud(){
   if(!S||!qs('#hr'))return;
   qs('#hr').textContent=`Round ${Math.min(S.r+1,S.plan.length)}/${S.plan.length}`;
-  qs('#sy').style.width=syncPct()+'%'; qs('#hl').textContent=`sync ${syncPct()}%`;
-  S.p.forEach((p,i)=>{qs('#sk'+i).textContent=p.streak>=2?`\u{1F525}${p.streak}`:'';});
+  const p=syncPct(); qs('#sy').style.width=p+'%'; qs('#hl').textContent=p+'%';
+  qs('#srow').classList.toggle('hot',p>=ENCORE_AT);
+  S.p.forEach((pl,i)=>{qs('#sk'+i).textContent=pl.streak>=2?`\u{1F525}${pl.streak}`:'';});
 }
 function tween(i,from,to){
   const e=qs('#sc'+i); if(!e)return; if(reduce||from===to){e.textContent=to;return}
@@ -583,7 +1147,7 @@ function lockedScr(msg){
   stage(`<section class="cover p${ME}"><p class="eyebrow">${msg||'Locked in'}</p><h2 class="big sm">Got it.</h2><p class="sub">Waiting for ${N(OT())}<span class="dots"><i></i><i></i><i></i></span></p></section>`,'p'+ME);
 }
 function pickScreen(pi,kicker,q,opts,cb,extra=''){
-  stage(`<section class="p${pi}"><p class="eyebrow">${kicker}</p><h2 class="q">${esc(q)}</h2>${extra}<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div></section>`,'p'+pi);
+  stage(`<section class="p${pi}">${extra?`<div class="qtop">${extra}</div>`:''}<p class="eyebrow">${kicker}</p><h2 class="q">${esc(q)}</h2><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCDE'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div></section>`,'p'+pi);
   on('.opt',b=>{b.classList.add('sel');qa('.opt').forEach(x=>x.disabled=true);after(420,()=>cb(+b.dataset.i))},true);
 }
 function intro(key){
@@ -631,19 +1195,26 @@ function setup(msg){
   if(sess)qs('#rj').onclick=()=>go(sess.role,sess.code,sess.name);
 }
 function lobbyHead(){return `<p class="eyebrow">Room code</p><div class="code">${esc(NET.code.toUpperCase())}</div>`}
+function bondLine(b){
+  if(!b||!b.games)return 'First game together. Bond level 1: Just Matched.';
+  const l=lvl(b.xp||0);
+  return `Bond level ${l+1}: ${LEVELS[l][1]} · ${b.xp} XP · best sync ${b.best}%`;
+}
 function partnerLine(){
   if(NET.full)return `<p class="fact">This room already has two players. Ask your partner for a fresh code.</p>`;
-  return NET.partner?`<p class="lede" style="margin-top:6px">${ME===0?'Joined by':'Playing with'} <span class="nm c${1-ME}">${esc(NET.partner.name)}</span>. Lovely.</p>`
-    :`<p class="lede" style="margin-top:6px">${ME===0?'Send your partner the page link and this code. They tap Join and type it in.':'Waiting for the host to arrive'}<span class="dots"><i></i><i></i><i></i></span></p>`;
+  const bond=ME===0?NET.hb:(NET.partner&&NET.partner.b);
+  return (NET.partner?`<p class="lede" style="margin-top:6px">${ME===0?'Joined by':'Playing with'} <span class="nm c${1-ME}">${esc(NET.partner.name)}</span>. Lovely.</p><p class="sub">${esc(bondLine(bond))}</p>`
+    :`<p class="lede" style="margin-top:6px">${ME===0?'Send your partner the page link and this code. They tap Join and type it in.':'Waiting for the host to arrive'}<span class="dots"><i></i><i></i><i></i></span></p>`);
 }
 function hostLobby(submit){
   let saved={};try{saved=JSON.parse(localStorage.getItem('betweenus2')||'{}')}catch(e){}
   let heat=saved.heat??1,len=saved.len||'full';
+  const B=bondLoad(); NET.hb={xp:B.xp||0,games:B.games||0,best:B.best||0}; live({b:NET.hb});
   stage(`<section class="hero">${lobbyHead()}<div id="pl"></div>
     <div class="group"><span class="lab">How spicy</span><div class="seg" id="heat">${HEAT.map((h,i)=>`<button data-v="${i}" class="${i===heat?'on':''}">${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
     <div class="group"><span class="lab">How long</span><div class="seg two" id="len">
-      <button data-v="quick" class="${len==='quick'?'on':''}">Quick<small>6 rounds, about 20 min</small></button>
-      <button data-v="full" class="${len==='full'?'on':''}">Full night<small>9 rounds, about 40 min</small></button></div></div>
+      <button data-v="quick" class="${len==='quick'?'on':''}">Quick<small>7 rounds, about 25 min</small></button>
+      <button data-v="full" class="${len==='full'?'on':''}">Full night<small>10 rounds, about 45 min</small></button></div></div>
     <button class="btn lg" id="go" disabled>Deal us in</button></section>`);
   qa('#heat button').forEach(b=>b.onclick=()=>{heat=+b.dataset.v;qa('#heat button').forEach(x=>x.classList.toggle('on',x===b))});
   qa('#len button').forEach(b=>b.onclick=()=>{len=b.dataset.v;qa('#len button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -651,7 +1222,9 @@ function hostLobby(submit){
   NET.onChange=refresh; refresh();
   qs('#go').onclick=()=>{
     try{localStorage.setItem('betweenus2',JSON.stringify({name:NET.name,heat,len}))}catch(e){}
-    submit([Date.now()%1000000007,heat,len,encodeURIComponent(NET.name),encodeURIComponent(NET.partner.name)].join(','));
+    const B2=bondLoad(); if(!B2.ds){B2.ds=Math.floor(Math.random()*1e9);bondSave(B2)}
+    const cfg={seed:Date.now()%1000000007,heat,len,names:[NET.name,NET.partner.name],ds:B2.ds,cur:B2.cur||{},bond:{xp:B2.xp||0,games:B2.games||0,best:B2.best||0}};
+    submit(encodeURIComponent(JSON.stringify(cfg)));
   };
 }
 function guestLobby(){
@@ -666,12 +1239,16 @@ async function mainLoop(){
     NET.started=false;
     const v=await input(0,hostLobby,guestLobby);
     NET.onChange=null;
-    const [seed,heat,len,n0,n1]=v.split(',');
-    newGame({seed:+seed,heat:+heat,len,names:[decodeURIComponent(n0),decodeURIComponent(n1)]});
+    newGame(JSON.parse(decodeURIComponent(v)));
     NET.started=true; peersChanged();
     for(S.r=0;S.r<S.plan.length;S.r++){
-      updHud(); snapScores();
       const k=S.plan[S.r];
+      if(k==='encore'&&syncPct()<ENCORE_AT){
+        const p=syncPct(); S.plan.splice(S.r,1); updHud(); snapScores();
+        await ready(()=>`<section><p class="eyebrow">Soulmate Encore</p><h2 class="q">Locked. You're at ${p}% sync.</h2><p class="sub">Reach ${ENCORE_AT}% before this point and a bonus round opens, worth big points for both of you. Next game, think a little more like the other person.</p><button class="btn lg" id="nx">On to the final question</button></section>`);
+        S.r--; continue;
+      }
+      updHud(); snapScores();
       await intro(k); await R[k].run();
     }
     S.r=S.plan.length; updHud();
@@ -680,19 +1257,25 @@ async function mainLoop(){
 }
 
 /* ---------- 1. Mind Meld ---------- */
+const dimChip=d=>`<span class="chip">${DIMS[d]}</span>`;
+function meldReveal(q,a,b,n,tot,label,yes,no,close,val,ptsEach){
+  const m=val>=1,near=!m&&val>0;
+  return `<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">${label} ${n}/${tot}</span></div><h2 class="q sm">${esc(q.q)}</h2>
+    <div class="duo"><div class="ans c0" style="--d:.2s"><small>${esc(S.p[0].name)} picked</small><b>${esc(q.o[a])}</b></div>
+    <div class="ans c1" style="--d:.9s"><small>${esc(S.p[1].name)} picked</small><b>${esc(q.o[b])}</b></div></div>
+    <div class="verdict late ${m||near?'good':''}" style="--d:1.6s"><h3>${m?'In sync':near?'So close':'Plot twist'}</h3><p>${m?yes:near?close:no}</p>${ptsEach?`<div class="chips"><span class="chip gold">+${ptsEach} each</span><span class="chip">${DIMS[q.d]} ${m?'up':near?'up a little':'down'}</span></div>`:`<div class="chips"><span class="chip">${DIMS[q.d]} down</span></div>`}</div>
+    <button class="btn lg late" style="--d:2s" id="nx">${n<tot?'Next one':'Finish round'}</button></section>`;
+}
 async function runMeld(){
   const list=take('meld',S.quick?4:6),tot=list.length;
   for(let i=0;i<tot;i++){
-    const q=list[i],n=i+1,yes=pick(MELD_YES),no=pick(MELD_NO);
-    const [a,b]=(await both(submit=>pickScreen(ME,`Mind Meld · ${n}/${tot}. Choose in secret`,q.q,q.o,v=>{submit(v);lockedScr()}))).map(Number);
-    const m=a===b; S.sync.total++;
-    if(m){S.sync.hit++;award(0,2,1600);award(1,2,1600)}
-    await ready(()=>`<section><p class="eyebrow">Mind Meld · ${n}/${tot}</p><h2 class="q sm">${esc(q.q)}</h2>
-      <div class="duo"><div class="ans c0" style="--d:.2s"><small>${esc(S.p[0].name)} picked</small><b>${esc(q.o[a])}</b></div>
-      <div class="ans c1" style="--d:.9s"><small>${esc(S.p[1].name)} picked</small><b>${esc(q.o[b])}</b></div></div>
-      <div class="verdict late ${m?'good':''}" style="--d:1.6s"><h3>${m?'In sync':'Plot twist'}</h3><p>${m?yes:no}</p>${m?'<div class="chips"><span class="chip gold">+2 each</span></div>':''}</div>
-      <button class="btn lg late" style="--d:2s" id="nx">${n<tot?'Next one':'Finish round'}</button></section>`,
-      ()=>{if(m)after(1600,()=>hearts());updHud()});
+    const q=list[i],n=i+1,yes=pick(MELD_YES),no=pick(MELD_NO),close=pick(MELD_CLOSE);
+    const [a,b]=(await both(submit=>pickScreen(ME,`Mind Meld · ${n}/${tot}. Choose in secret`,q.q,q.o,v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
+    const val=a===b?1:(q.sc&&Math.abs(a-b)===1?.5:0), pts=val>=1?2:(val>0?1:0);
+    addSync(q.d,val);
+    if(pts){award(0,pts,1600);award(1,pts,1600)}
+    else if(['f','m','s','r'].includes(q.d)&&S.mis.length<8)S.mis.push({d:q.d,q:q.q,a:[q.o[a],q.o[b]]});
+    await ready(()=>meldReveal(q,a,b,n,tot,'Mind Meld',yes,no,close,val,pts),()=>{if(val>0)after(1600,()=>hearts());updHud()});
   }
 }
 
@@ -778,9 +1361,9 @@ async function runGuess(){
       ()=>waitScr(an,`Guess Me · ${k}/${n}`,`${esc(S.p[an].name)} is answering about themselves. No peeking.`));
     const g=+await input(gu,submit=>pickScreen(gu,`Guess Me · ${k}/${n}. What did ${N(an)} pick?`,q.q,q.o,v=>{submit(v);lockedScr('Guess locked')}),
       ()=>waitScr(gu,`Guess Me · ${k}/${n}`,`${esc(S.p[gu].name)} is trying to read your mind.`));
-    const ok=a===g; S.sync.total++; S.p[gu].st.gt++;
-    if(ok){S.sync.hit++;S.p[gu].st.gr++;award(gu,3,1600);award(an,1,1600)}
-    await ready(()=>`<section><p class="eyebrow">Guess Me · ${k}/${n}</p><h2 class="q sm">${esc(q.q)}</h2>
+    const ok=a===g; S.p[gu].st.gt++; addSync('k',ok?1:0);
+    if(ok){S.p[gu].st.gr++;award(gu,3,1600);award(an,1,1600)}
+    await ready(()=>`<section><div class="qtop">${dimChip('k')}<span class="chip dim">Guess Me ${k}/${n}</span></div><h2 class="q sm">${esc(q.q)}</h2>
       <div class="duo"><div class="ans c${an}" style="--d:.2s"><small>${esc(S.p[an].name)} picked</small><b>${esc(q.o[a])}</b></div>
       <div class="ans c${gu}" style="--d:.9s"><small>${esc(S.p[gu].name)} guessed</small><b>${esc(q.o[g])}</b></div></div>
       <div class="verdict late ${ok?'good':''}" style="--d:1.6s"><h3>${ok?'Mind read':'Not even close'}</h3><p>${ok?`${esc(S.p[gu].name)} knows ${esc(S.p[an].name)} too well. +3 for the reader, +1 for the open book.`:`${esc(S.p[an].name)} remains a mystery. Ask why they picked that.`}</p></div>
@@ -794,17 +1377,18 @@ async function runHot(){
   for(let i=0;i<n;i++){
     const s=list[i],k=i+1;
     const v=(await both(submit=>{
-      stage(`<section class="p${ME}"><p class="eyebrow">Point Fingers · ${k}/${n}</p><p class="sub" style="margin:0 0 6px">Who is more likely to...</p><h2 class="q">${esc(s.t)}</h2>
+      stage(`<section class="p${ME}"><div class="qtop">${dimChip(s.d)}</div><p class="eyebrow">Point Fingers · ${k}/${n}</p><p class="sub" style="margin:0 0 6px">Who is more likely to...</p><h2 class="q">${esc(s.t)}</h2>
         <p class="sub" style="margin:0 0 10px">Nothing is revealed until you both lock in.</p>
         <div class="opts"><button class="opt" data-t="${ME}"><b>1</b><span>Me</span></button><button class="opt" data-t="${1-ME}"><b>2</b><span>${esc(S.p[1-ME].name)}</span></button></div></section>`,'p'+ME);
       on('.opt',b=>{b.classList.add('sel');qa('.opt').forEach(x=>x.disabled=true);after(420,()=>{submit(b.dataset.t);lockedScr()})},true);
     })).map(Number);
-    v.forEach(t=>S.accused[t]++); S.sync.total++;
+    v.forEach(t=>S.accused[t]++);
     const agree=v[0]===v[1]; let h,msg;
-    if(agree){h=`Unanimous: ${S.p[v[0]].name}`;msg=`Both of you say ${esc(S.p[v[0]].name)} is most likely to ${esc(s.t)}. Case closed. +1 each.`;S.sync.hit++;S.verdicts.push({who:v[0],t:s.t});award(0,1,1600);award(1,1,1600)}
+    addSync(s.d,agree?1:0);
+    if(agree){h=`Unanimous: ${S.p[v[0]].name}`;msg=`Both of you say ${esc(S.p[v[0]].name)} is most likely to ${esc(s.t)}. Case closed. +1 each.`;S.verdicts.push({who:v[0],t:s.t});award(0,1,1600);award(1,1,1600)}
     else if(v[0]===0&&v[1]===1){h='Two confident people';msg='You each claim the title. Neither will be moved.'}
     else{h='Mutual blame';msg='You are each blaming the other. A classic of the genre.'}
-    await ready(()=>`<section><p class="eyebrow">Point Fingers · ${k}/${n}</p><h2 class="q sm">Most likely to ${esc(s.t)}</h2>
+    await ready(()=>`<section><div class="qtop">${dimChip(s.d)}<span class="chip dim">Point Fingers ${k}/${n}</span></div><h2 class="q sm">Most likely to ${esc(s.t)}</h2>
       <div class="duo"><div class="ans c0" style="--d:.2s"><small>${esc(S.p[0].name)} pointed at</small><b>${esc(S.p[v[0]].name)}</b></div>
       <div class="ans c1" style="--d:.9s"><small>${esc(S.p[1].name)} pointed at</small><b>${esc(S.p[v[1]].name)}</b></div></div>
       <div class="verdict late ${agree?'good':''}" style="--d:1.6s"><h3>${esc(h)}</h3><p>${msg}</p></div>
@@ -924,7 +1508,7 @@ async function runDraw(){
     const img=PAD.cv?PAD.cv.toDataURL('image/jpeg',.7):''; PAD.cv=null; live({d:null});
     if(img)S.gallery.push({img,word,dr,ok});
     const pts=ok?Math.min(5,2+Math.ceil(rem/15)):0;
-    S.sync.total++; if(ok){award(0,pts);award(1,pts);S.sync.hit++}
+    addSync('t',ok?1:0); if(ok){award(0,pts);award(1,pts)}
     updHud();
     await ready(()=>`<section class="p${dr}"><p class="eyebrow">${ok?'Guessed it':'Nobody guessed it'}</p><h2 class="q">The word was <span style="color:var(--gold)">${esc(word)}</span></h2>
       ${img?`<img class="art" alt="Drawing of ${esc(word)}" src="${img}">`:''}
@@ -1027,6 +1611,17 @@ async function runFinal(){
     <button class="btn lg" id="nx">Show me the results</button></section>`,()=>{if(res.some(r=>r.ok))burst(.5,.3,90)});
 }
 
+/* ---------- Encore: unlocked at 70% sync ---------- */
+async function runEncore(){
+  const list=take('encore',3); S.encoreDone=true;
+  for(let i=0;i<3;i++){
+    const q=list[i],n=i+1,yes=pick(MELD_YES),no=pick(MELD_NO);
+    const [a,b]=(await both(submit=>pickScreen(ME,`Soulmate Encore · ${n}/3. Choose in secret`,q.q,q.o,v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
+    const m=a===b; addSync(q.d,m?1:0); if(m){award(0,4,1600);award(1,4,1600)}
+    await ready(()=>meldReveal(q,a,b,n,3,'Encore',yes,no,'',m?1:0,m?4:0),()=>{if(m)after(1600,()=>{hearts();burst(.5,.4,70)});updHud()});
+  }
+}
+
 /* ---------- finale ---------- */
 function leader(key,min=1){const [x,y]=S.p.map(p=>p.st[key]);if(x===y||Math.max(x,y)<min)return null;return x>y?0:1}
 function buildAwards(){
@@ -1046,34 +1641,70 @@ function buildAwards(){
   [0,1].forEach(i=>{let k=0;while(out[i].length<2&&k<fb.length){out[i].push({title:fb[k][0],desc:fb[k][1]});k++}out[i]=out[i].slice(0,3)});
   return out;
 }
-function coupleTitle(){
-  const p=syncPct(); if(!S.sync.total)return["Mysteriously Quiet","No sync data. Odd."];
+function coupleTitle(p){
+  if(!S.syncN)return["Mysteriously Quiet","No sync data. Odd."];
+  if(p>=88)return["Written in the Stars","Frighteningly well matched. Check for a shared brain cell."];
   if(p>=75)return["Same Brain, Two Bodies","You finish each other's answers. Mildly alarming."];
-  if(p>=50)return["Dangerously Compatible","Plenty in common, plenty to argue about."];
-  if(p>=25)return["Opposites Attract, Loudly","Different planets, same sofa. It clearly works."];
+  if(p>=60)return["Partners in Crime","Plenty in common, and just enough difference to stay interesting."];
+  if(p>=45)return["Dangerously Compatible","Good odds, some arguments, great stories."];
+  if(p>=30)return["Work in Progress","You're still decoding each other. Play again and see how fast that changes."];
+  if(p>=15)return["Opposites Attract, Loudly","Different planets, same sofa. It clearly works."];
   return["Strangers in Love","You know almost nothing about each other. Fascinating. Go again."];
+}
+function dimReport(){
+  const order=Object.keys(DIMS).filter(k=>S.dim[k]&&S.dim[k].total>0);
+  return order.map(k=>({k,p:Math.round(S.dim[k].hit/S.dim[k].total*100),n:S.dim[k].total}));
 }
 function finale(){
   qs('#hud').hidden=true;
   const [a,b]=S.p; const tie=a.score===b.score; const w=tie?-1:(a.score>b.score?0:1);
-  const aw=buildAwards(),ct=coupleTitle();
-  const shareText=`Between Us\n${a.name} ${a.score} - ${b.score} ${b.name}\n${tie?'A tie.':`${S.p[w].name} wins.`}\nSync ${syncPct()}%: ${ct[0]}`;
+  const aw=buildAwards(),pct=syncPct(),ct=coupleTitle(pct),rep=dimReport();
+  const prev=S.cfg.bond||{xp:0,games:0,best:0}, best=prev.best||0, newBest=pct>best&&prev.games>0;
+  const gain=10+Math.round(pct/2)+5*S.harm.length+(S.encoreDone?10:0)+(newBest?15:0);
+  const xp0=prev.xp||0,xp1=xp0+gain,l0=lvl(xp0),l1=lvl(xp1);
+  if(ME===0){
+    const B=bondLoad();
+    if(B.lastSeed!==S.cfg.seed){
+      const cur=Object.assign({},S.cfg.cur||{}); Object.keys(S.used).forEach(k=>{cur[k]=(cur[k]||0)+S.used[k]});
+      Object.assign(B,{xp:xp1,games:(prev.games||0)+1,best:Math.max(best,pct),cur,lastSeed:S.cfg.seed,ds:S.cfg.ds}); bondSave(B);
+    }
+  }
+  const strong=rep.length?rep.reduce((x,y)=>y.p>x.p?y:x):null, weak=rep.length>1?rep.reduce((x,y)=>y.p<x.p?y:x):null;
+  const talk=weak?DIMTALK[weak.k][S.cfg.seed%3]:null;
+  const nextLvl=LEVELS[l1+1], base=LEVELS[l1][0], frac=nextLvl?(xp1-base)/(nextLvl[0]-base):1;
+  const goal=pct<ENCORE_AT?`Next goal: reach ${ENCORE_AT}% sync to unlock the Soulmate Encore.`:pct<88?'Next goal: reach 88% for the Written in the Stars title.':'You hit the top title. Now defend it.';
+  const shareText=`Between Us\n${a.name} ${a.score} - ${b.score} ${b.name}\n${tie?'A tie.':`${S.p[w].name} wins.`}\nSync ${pct}%: ${ct[0]}\nBond level ${l1+1}: ${LEVELS[l1][1]}`;
   return both(submit=>{
     stage(`<section class="fin">
     <p class="eyebrow">Final scores</p>
     <h1 class="title" style="font-size:clamp(30px,8vw,52px)">${tie?'A tie. Diplomatic, and a little dull.':`${N(w)} wins.`}</h1>
     <div class="podium">${S.p.map((p,i)=>`<div class="pod c${i} ${w===i?'win':''}"><div class="crown">${w===i?'Champion':''}</div><h4>${esc(p.name)}</h4><div class="n" data-to="${p.score}">0</div><small>${p.st.tc} trivia right · best streak ${p.best}</small></div>`).join('')}</div>
-    <div class="couple late" style="--d:1.6s"><small class="eyebrow">Couple rating</small><div class="pct">${syncPct()}%</div><h3>${ct[0]}</h3><p>${ct[1]}</p></div>
-    <h2 class="sec late" style="--d:2s">The awards</h2>
-    <div class="awards">${[0,1].map(i=>aw[i].map((x,k)=>`<div class="award c${i}" style="--d:${2.2+k*.25+i*.12}s"><small>${esc(S.p[i].name)}</small><b>${x.title}</b><p>${esc(x.desc)}</p></div>`).join('')).join('')}</div>
-    ${S.verdicts.length?`<h2 class="sec late" style="--d:3s">The permanent record</h2><ul class="verd late" style="--d:3.1s">${S.verdicts.slice(0,5).map(v=>`<li>${N(v.who)} is most likely to ${esc(v.t)}.</li>`).join('')}</ul>`:''}
-    ${S.gallery.length?`<h2 class="sec late" style="--d:3.2s">The gallery</h2><div class="gal late" style="--d:3.3s">${S.gallery.map(g=>`<figure class="c${g.dr}"><img alt="${esc(g.word)}" src="${g.img}"><figcaption class="sub" style="font-size:13px">${esc(g.word)} by ${esc(S.p[g.dr].name)}</figcaption></figure>`).join('')}</div>`:''}
-    <div class="row late" style="margin-top:30px;--d:3.4s"><button class="btn" id="again">Play again</button><button class="btn ghost" id="copy">Copy results</button></div>
+
+    <div class="couple late" style="--d:1.4s"><small class="eyebrow">Compatibility</small><div class="pct">${pct}%</div><h3>${ct[0]}</h3><p>${ct[1]}</p>
+      ${pct>=ENCORE_AT?'<p class="trophy">\u2605 Team trophy. You played like a unit.</p>':''}</div>
+
+    ${rep.length?`<h2 class="sec late" style="--d:1.8s">How you match, area by area</h2>
+    <div class="dims late" style="--d:1.9s">${rep.map((r,i)=>`<div class="dimrow"><span>${DIMS[r.k]}</span><div class="dbar"><i style="--w:${r.p}%;--d:${2+i*.15}s"></i></div><b>${r.p}%</b></div><p class="dl">${DIMLINES[r.k][r.p<40?0:r.p<70?1:2]}</p>`).join('')}</div>
+    ${strong&&weak&&strong.k!==weak.k?`<div class="read late" style="--d:2.4s"><p><b>Strongest bond:</b> ${DIMS[strong.k]} (${strong.p}%).</p><p><b>Worth a conversation:</b> ${DIMS[weak.k]} (${weak.p}%). ${esc(talk)}</p></div>`:''}`:''}
+
+    ${S.mis.length?`<h2 class="sec late" style="--d:2.6s">Talk about these over chai</h2><ul class="verd late" style="--d:2.7s">${S.mis.slice(0,4).map(m=>`<li><b>${esc(m.q)}</b><br>${esc(S.p[0].name)}: ${esc(m.a[0])}. ${esc(S.p[1].name)}: ${esc(m.a[1])}.</li>`).join('')}</ul>`:''}
+
+    <div class="bond late" style="--d:2.9s"><small class="eyebrow">Bond level</small><h3>Level ${l1+1}: ${LEVELS[l1][1]}</h3>
+      <div class="xpbar"><i style="--w:${Math.round(frac*100)}%"></i></div>
+      <p>+${gain} XP${l1>l0?' · <b>Level up</b>':''} · Best sync ${Math.max(best,pct)}%${newBest?' · <b>New record</b>':''}</p>
+      <p class="sub">${esc(goal)}</p></div>
+
+    <h2 class="sec late" style="--d:3.1s">The awards</h2>
+    <div class="awards">${[0,1].map(i=>aw[i].map((x,k)=>`<div class="award c${i}" style="--d:${3.2+k*.25+i*.12}s"><small>${esc(S.p[i].name)}</small><b>${x.title}</b><p>${esc(x.desc)}</p></div>`).join('')).join('')}</div>
+    ${S.verdicts.length?`<h2 class="sec late" style="--d:4s">The permanent record</h2><ul class="verd late" style="--d:4.1s">${S.verdicts.slice(0,5).map(v=>`<li>${N(v.who)} is most likely to ${esc(v.t)}.</li>`).join('')}</ul>`:''}
+    ${S.gallery.length?`<h2 class="sec late" style="--d:4.2s">The gallery</h2><div class="gal late" style="--d:4.3s">${S.gallery.map(g=>`<figure class="c${g.dr}"><img alt="${esc(g.word)}" src="${g.img}"><figcaption class="sub" style="font-size:13px">${esc(g.word)} by ${esc(S.p[g.dr].name)}</figcaption></figure>`).join('')}</div>`:''}
+    <div class="row late" style="margin-top:30px;--d:4.4s"><button class="btn" id="again">Play again</button><button class="btn ghost" id="copy">Copy results</button></div>
     <div id="cp"></div>
   </section>`);
     qa('.pod .n').forEach(e=>{const to=+e.dataset.to;if(reduce||!to){e.textContent=to;return}const t0=performance.now()+400,d=1300;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));e.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
     after(1700,()=>{tie?hearts(.5,.4,60):burst(.5,.35,160);if(!tie){burst(.2,.5,60);burst(.8,.5,60)}});
-    qs('#again').onclick=()=>{const b=qs('#again');b.disabled=true;b.textContent=`Waiting for ${S.p[OT()].name}...`;submit(1)};
+    if(l1>l0)after(3400,()=>burst(.5,.4,120));
+    qs('#again').onclick=()=>{const bt=qs('#again');bt.disabled=true;bt.textContent=`Waiting for ${S.p[OT()].name}...`;submit(1)};
     qs('#copy').onclick=()=>{
       const done=()=>{qs('#copy').textContent='Copied'};
       const fallback=()=>{qs('#cp').innerHTML=`<textarea readonly id="cpt">${esc(shareText)}</textarea>`;const t=qs('#cpt');t.focus();t.select()};
@@ -1081,7 +1712,6 @@ function finale(){
     };
   });
 }
-
 
 /* ---------- fx ---------- */
 const fx=qs('#fx'),fctx=fx.getContext('2d');let parts=[],raf=0;
