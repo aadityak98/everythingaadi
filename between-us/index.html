@@ -257,6 +257,30 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 .gs b{color:var(--text)}
 .gs .ok{color:var(--good,#5fd38d);font-weight:700}
 .gs .no{color:var(--bad)}
+
+.acts{grid-column:1/-1;display:flex;gap:4px}
+.act{position:relative;flex:1;height:18px;border-radius:6px;background:var(--line);overflow:hidden;font-size:10px;line-height:18px;text-align:center;white-space:nowrap}
+.act i{position:absolute;left:0;top:0;bottom:0;background:#ffffff22;transition:width .6s}
+.act span{position:relative;color:var(--mute);padding:0 4px}
+.act.cur{background:#3a2a5e}.act.cur span{color:var(--text);font-weight:700}
+.act.done i{background:#ffd16633}
+.syncrow{cursor:pointer}.chev{color:var(--mute);font-size:12px}
+.spark{width:100%;height:auto;margin:6px 0}
+.story{font:600 19px/1.5 var(--body);padding:14px 16px;border-radius:14px;background:var(--card);margin:8px 0}
+.story .op{color:var(--mute)}.story .c0{color:var(--a)}.story .c1{color:var(--b)}
+.actbreak .couple{margin-top:10px}
+#sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#sheet .shb{position:absolute;inset:0;background:#000a}
+#sheet .sh{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--ink2);border-radius:22px 22px 0 0;padding:20px 18px 28px;animation:up .3s both}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sheet .x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer}
+#sheet .pct{font:900 54px var(--display);color:var(--gold)}
+#sheet h4{margin:18px 0 4px;font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#sheet .mk{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute)}#sheet .mk b{color:var(--text)}
+.bfl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.bfl li{padding:10px 12px;border-radius:12px;background:var(--card);opacity:.6;display:grid;gap:2px}
+.bfl li.on{opacity:1;border:1px solid var(--gold)}
+.bfl li span{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1003,6 +1027,77 @@ const NUM=[
 ["How many degrees Celsius is the average body temperature?",37,"°C","98.6 °F, give or take."],
 ["How many times does the average person blink per minute? (roughly)",15,"","Less when staring at a screen."]
 ];
+// New Epic-length rounds. Level: 0 sweet, 1 flirty, 2 spicy.
+const DEEP=[
+{d:"f",t:"What is a dream you have never told anyone?",l:0},{d:"f",t:"What do you want your life to look like in ten years?",l:0},
+{d:"s",t:"Which family memory do you replay most often?",l:0},{d:"r",t:"When did you first realise this was something real?",l:0},
+{d:"l",t:"What is a small ritual that makes you feel at home?",l:0},{d:"f",t:"What is a fear you wish you could stop having?",l:0},
+{d:"m",t:"What does 'enough money' mean to you?",l:0},{d:"s",t:"What did your parents do that you want to do for your own family?",l:0},
+{d:"h",t:"What is the funniest thing that happened to you this year?",l:0},{d:"r",t:"What did I do early on that made you trust me?",l:0},
+{d:"f",t:"What would you do with a free year and no responsibilities?",l:0},{d:"l",t:"What was a turning point in your life that nobody saw coming?",l:0},
+{d:"k",t:"What is something you wish I understood better about you?",l:0},{d:"r",t:"What is one thing you are proud of about us?",l:0},
+{d:"s",t:"Who has shaped you most, and how?",l:0},
+{d:"r",t:"What did you notice about me early on that you never told me?",l:1},{d:"r",t:"What do you think about when you miss me?",l:1},
+{d:"r",t:"What is the most romantic thing anyone has done for you, and what would you want me to do?",l:1},{d:"r",t:"What is your favourite memory of us so far?",l:1},
+{d:"r",t:"What do I do that makes you feel most wanted?",l:1},{d:"r",t:"When do you feel most attracted to me?",l:1},
+{d:"h",t:"What is the silliest thing you have done because of me?",l:1},{d:"r",t:"What would make our next date unforgettable?",l:1},
+{d:"r",t:"What is something you find irresistible about me that you rarely say?",l:2},{d:"r",t:"What is a moment with me that you replay in your head?",l:2},
+{d:"r",t:"What do you want more of when we are close?",l:2},{d:"r",t:"What is a fantasy date you would plan for a long weekend together?",l:2},
+{d:"r",t:"What makes you feel most desired?",l:2},{d:"r",t:"Is there a preference or boundary you want me to know about?",l:2},
+{d:"r",t:"What is something new you would like to try together?",l:2},{d:"r",t:"What does a perfect slow night with me look like, start to finish?",l:2}
+];
+const WYR=[
+{d:"l",a:"Always arrive 30 minutes early",b:"Always arrive 30 minutes late",l:0},{d:"m",a:"Win ₹1 crore today",b:"Earn a guaranteed ₹1 lakh a month for life",l:0},
+{d:"l",a:"Live in Mumbai",b:"Live in the mountains",l:0},{d:"h",a:"Speak every language",b:"Play every instrument",l:0},
+{d:"f",a:"Breakfast in bed every Sunday",b:"A surprise holiday every year",l:0},{d:"l",a:"Give up chai forever",b:"Give up biryani forever",l:0},
+{d:"h",a:"Watch only Bollywood for life",b:"Watch only Hollywood for life",l:0},{d:"l",a:"Unlimited travel",b:"Unlimited food delivery",l:0},
+{d:"s",a:"Host every family function",b:"Skip every family function",l:0},{d:"f",a:"Never use social media again",b:"Never watch a film or series again",l:0},
+{d:"h",a:"Be famous for something embarrassing",b:"Be unknown but brilliant",l:0},{d:"f",a:"Time travel to the past",b:"Time travel to the future",l:0},
+{d:"k",a:"Always know what your partner is thinking",b:"Always be understood without speaking",l:0},{d:"m",a:"A big wedding",b:"A tiny wedding and a big honeymoon",l:0},
+{d:"r",a:"Receive a love letter",b:"Receive a surprise song",l:1},{d:"r",a:"Slow dance in the rain",b:"Share dessert at midnight",l:1},
+{d:"r",a:"Date night at home",b:"Date night abroad",l:1},{d:"r",a:"Say 'I love you' first",b:"Hear it first",l:1},
+{d:"r",a:"Hold hands in public",b:"Steal a kiss in a crowd",l:1},{d:"r",a:"Flowers every week",b:"A surprise trip every year",l:1},
+{d:"r",a:"Kiss in the rain",b:"Kiss on a rooftop",l:1},
+{d:"r",a:"A whole day in bed together",b:"A whole night out together",l:2},{d:"r",a:"A whisper in the ear",b:"A kiss on the neck",l:2},
+{d:"r",a:"Be teased all day",b:"Be surprised at night",l:2},{d:"r",a:"A candlelit bath",b:"A long massage",l:2},
+{d:"r",a:"A hotel getaway",b:"A cabin in the woods",l:2},{d:"r",a:"Slow and tender",b:"Passionate and wild",l:2},
+{d:"r",a:"Lights on",b:"Lights off",l:2}
+];
+const STORY=[
+{t:"It was raining in Mumbai when the power went out, and the only light left was",l:0},
+{t:"The train to Jaipur had been stuck for three hours when a stranger offered us",l:0},
+{t:"On our first road trip, the GPS said turn left, so we",l:0},
+{t:"The wedding was ending when someone shouted that the cake was missing, and",l:0},
+{t:"We woke up to find a tiny elephant standing on our balcony, and",l:0},
+{t:"The note on the fridge simply said: do not open the third drawer. So we",l:0},
+{t:"We landed in a country we had never planned to visit, and realised",l:0},
+{t:"The new neighbours moved in at midnight, and the first thing they said was",l:0},
+{t:"It was our third date when the lights went out, and",l:1},{t:"The two of us were stuck in a lift when",l:1},
+{t:"A voice note was sent to the wrong person, and it said",l:1},{t:"At a friend's wedding we were seated at the same table, and",l:1},
+{t:"The first time we met in person, we both said the same sentence, and",l:1},
+{t:"The hotel gave us one room, one bed and a very suspicious bottle of champagne, so",l:2},
+{t:"It was midnight, the monsoon had sealed the doors, and I whispered",l:2},
+{t:"The villa had no neighbours, no Wi-Fi and one very large bathtub, which meant",l:2},
+{t:"A whisper at the party led us to an empty balcony, where",l:2},
+{t:"The after-party ended early because the two of us had somewhere better to be, and",l:2}
+];
+const NOTES=[
+{t:"Write one thing you admire about your partner that you rarely say.",l:0},{t:"Write a memory of us that makes you smile.",l:0},
+{t:"Write a small thing your partner does that you would miss.",l:0},{t:"Write a wish for our next year together.",l:0},
+{t:"Write what you were thinking when we first met.",l:0},{t:"Write something your partner did that made you feel safe.",l:0},
+{t:"Write a tiny joke only the two of you would get.",l:0},{t:"Write a promise you would like to keep.",l:0},
+{t:"Write the first thing you noticed about them.",l:1},{t:"Write what you would whisper to them across a crowded room.",l:1},
+{t:"Write something that makes you blush when you think of them.",l:1},{t:"Write your favourite thing about their smile or laugh.",l:1},
+{t:"Write a flirty line you would send at midnight.",l:1},{t:"Write why you cannot stop thinking about them.",l:1},
+{t:"Write what you most want to do when you are next together.",l:2},{t:"Write what you find irresistible about them, in detail.",l:2},
+{t:"Write the best part of a perfect night with them.",l:2},{t:"Write something that would make them blush in public.",l:2},
+{t:"Write a teasing promise for the next time you meet.",l:2},{t:"Write what you would do with a whole evening alone with them.",l:2}
+];
+const ACT=[
+...["Taking a selfie","Eating pani puri","Bargaining with an auto driver","Playing cricket on the road","Making chai","Dancing at a baraat","A Bollywood hero's entry","Waiting for a late train","Doing Surya Namaskar","Getting caught in Mumbai rain","Killing a mosquito","An uncle at a wedding buffet","A dramatic TV serial stare","Eating a very spicy chilli","Sleeping on a train berth","A Holi water balloon fight","Driving in Delhi traffic","Flipping a dosa","Shah Rukh's open-arms pose","Telling a ghost story","A news anchor shouting","Playing the sitar","Mixing a mango lassi","Cracking a coconut"].map(t=>({t,l:0})),
+...["Giving a rose","Blowing a flying kiss","Proposing on one knee","A slow dance","Blushing at a compliment","A couple selfie","Staring into someone's eyes","Whispering a secret"].map(t=>({t,l:1})),
+...["A slow strut","Getting ready for a date night","A dramatic film kiss scene","Flexing in a mirror","Applying perfume","Giving a massage","A romantic Bollywood rain dance","Taking off a jacket slowly"].map(t=>({t,l:2}))
+];
 // Heat levels: 0 sweet (wholesome), 1 flirty (chemistry, teasing), 2 spicy (adults only, frank and intimate).
 // Existing banks are level 0. Entries below carry their level explicitly.
 DARES.forEach(d=>{if(d.l===2)d.l=1});
@@ -1137,6 +1232,11 @@ const R={
  draw:{title:"Draw It",tag:"Teamwork",lede:"Teamwork with questionable artistic talent.",rules:["The drawer sees a secret word and draws it. The guesser watches live and shouts guesses on the call.","The guesser taps Got it. A faster guess pays both of you more.","45 seconds each. Your art goes in the gallery."],run:runDraw},
  dare:{title:"Truth or Tease",tag:"Cards",lede:"Three cards, face down. Pick one and own it, on camera.",rules:["Do the dare or answer the truth, properly.","Your partner rates your performance in hearts. Hearts are your points.","Pass once for free. After that, chickening out costs a point."],run:runDare},
  odd:{title:"Odd One Out",tag:"How well do you know them",lede:"Pick two things that sound like you and one that does not. Your partner finds the odd one.",rules:["Choose two that fit you, then the one that fits you least.","Your partner sees all three, shuffled, and picks the odd one out.","Spot it for +3. Stay mysterious for +2."],run:runOdd},
+ deep:{title:"Deep Cuts",tag:"Conversation",lede:"Real questions, real answers, on the call.",rules:["Answer out loud, one after the other.","Then rate how open your partner was.","Hearts are points, and the sync meter feels the depth."],run:runDeep},
+ wyr:{title:"Would You Rather",tag:"Debate",lede:"Two options, one winner, and a chance to argue.",rules:["Pick in secret. Same side scores +2 each.","Split? You each get 30 seconds to convince the other.","Vote on who argued better. Winner scores +2."],run:runWyr},
+ story:{title:"Story Time",tag:"Co-writing",lede:"Build a story together, one line at a time.",rules:["You alternate writing the next sentence.","Four lines in total.","Then each votes for the best line written by the other. +3 for each."],run:runStory},
+ notes:{title:"Love Notes",tag:"Typed and spoken",lede:"Write a note. Hear it read aloud.",rules:["You each write a short note from a prompt.","Your partner reads it aloud and rates it.","Hearts are points."],run:runNotes},
+ act:{title:"Act It Out",tag:"Teamwork",lede:"Charades, but you are not allowed to speak.",rules:["The actor sees a secret word and acts silently.","The guesser shouts guesses on the call and taps Got it.","Faster guesses score more for both of you."],run:runAct},
  encore:{title:"Soulmate Encore",tag:"Unlocked at 70% sync",lede:"You earned this. Three lightning questions, and only an exact match scores.",rules:["Pick in secret, same as Mind Meld.","An exact match is worth +4 each.","It counts toward your sync meter too."],run:runEncore,cta:"Let's go"},
  final:{title:"Grand Finale",tag:"Finale",lede:"Three beats. A number, a team bet, and a wager.",rules:["Closest Wins: nearest number takes the points.","Sync or Sink: match answers to bank a pot built from your sync.","Double or Nothing: wager on one last trivia question."],run:runFinal,cta:"Bring it on"}
 };
@@ -1239,6 +1339,13 @@ async function connect(role,code,name){
 
 /* ---------- state ---------- */
 const HARM=[40,60,80],ENCORE_AT=70;
+const ACTDEF={
+ quick:[["Warm-up",['meld','trivia','guess']],["Heating up",['rapid','dare']],["Finale",['encore','final']]],
+ full:[["Warm-up",['meld','trivia','guess']],["Heating up",['hot','rapid','draw']],["Going deeper",['dare','odd']],["Finale",['encore','final']]],
+ epic:[["Warm-up",['meld','trivia','guess']],["Banter",['hot','rapid','wyr','draw']],["Closer",['dare','deep','odd','notes']],["Wild cards",['story','act']],["Finale",['encore','final']]]
+};
+const ACTBLURB={"Warm-up":"Easy questions, easy points. Find your rhythm.","Heating up":"Faster rounds and bolder questions.","Banter":"Quick fire, arguments and drawings.","Going deeper":"Quieter and more personal. Listen properly.","Closer":"Honest questions and honest answers.","Wild cards":"Stories and acting. Embrace the chaos.","Finale":"Your sync decides how big the last bets are."};
+const actIdx=k=>S.acts.findIndex(a=>a[1].includes(k));
 const LEVELS=[[0,"Just Matched"],[40,"Texting Every Day"],[100,"Officially Dating"],[180,"Partners in Crime"],[300,"Same Brain Cell"],[500,"Written in the Stars"]];
 const lvl=xp=>{let i=0;LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k});return i};
 function bondLoad(){try{return JSON.parse(localStorage.getItem('bu3')||'null')||{}}catch(e){return {}}}
@@ -1247,7 +1354,7 @@ function mk(i,name){return {i,name,score:0,streak:0,best:0,pu:{fifty:1,dbl:1,pas
 function newGame(cfg){
   const quick=cfg.len==='quick';
   S={cfg,quick,heat:cfg.heat,r:0,
-    plan:quick?['meld','trivia','guess','rapid','dare','encore','final']:['meld','trivia','guess','hot','rapid','draw','dare','odd','encore','final'],
+    plan:ACTDEF[ACTDEF[cfg.len]?cfg.len:'full'].flatMap(a=>a[1]),acts:ACTDEF[ACTDEF[cfg.len]?cfg.len:'full'],hist:[],actStart:[],epic:cfg.len==='epic',
     p:[mk(0,cfg.names[0]),mk(1,cfg.names[1])],dim:{},kn:[{hit:0,total:0},{hit:0,total:0}],sense:-1,bf:'',syncN:0,mis:[],harm:[],used:{},encoreDone:false,verdicts:[],accused:[0,0],gallery:[]};
   seedRng(cfg.seed);
   qs('#hud').hidden=false; buildHud();
@@ -1267,6 +1374,11 @@ function bankRaw(key){
     case'rapid':return pool(RAPID.map(t=>({t,l:0})).concat(RAPIDH.map(([t,l])=>({t,l})))).map(x=>x.t);
     case'draw':return pool(DRAW.map(t=>({t,l:0})).concat(DRAWH.map(([t,l])=>({t,l})))).map(x=>x.t);
     case'dare':return pool(DARES);
+    case'deep':return pool(DEEP);
+    case'wyr':return pool(WYR);
+    case'story':return pool(STORY);
+    case'notes':return pool(NOTES);
+    case'act':return pool(ACT);
   }
 }
 function mkTri(r){const opts=shuf([0,1,2,3]);return {cat:r[0],q:r[1],o:opts.map(i=>r[2+i]),a:opts.indexOf(0),f:r[6]}}
@@ -1337,8 +1449,9 @@ function buildHud(){
   h.innerHTML=`<div class="hp c0" id="hp0"><span class="hn">${esc(S.p[0].name)}</span>${y(0)}<span class="hs" id="sc0">0</span><span class="hk" id="sk0"></span></div>
   <div class="hm"><span id="hr"></span></div>
   <div class="hp c1 right" id="hp1"><span class="hk" id="sk1"></span><span class="hs" id="sc1">0</span>${y(1)}<span class="hn">${esc(S.p[1].name)}</span></div>
-  <div class="syncrow" id="srow"><span class="sl">Sync</span><div class="sbar"><i id="sy"></i>${HARM.map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%" title="Reach ${ENCORE_AT}% to unlock the Soulmate Encore">\u2605</b></div><span id="hl">0%</span></div>
+  <div class="acts" id="acts"></div><div class="syncrow" id="srow" title="Tap for sync details"><span class="sl">Sync</span><div class="sbar"><i id="sy"></i>${HARM.map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%" title="Reach ${ENCORE_AT}% to unlock the Soulmate Encore">\u2605</b></div><span id="hl">0%</span><span class="chev">\u25BE</span></div>
   <div class="sd" id="vb"></div><div class="bf" id="bf"></div><div class="sd" id="sd">Answer together to fill the meter. ${ENCORE_AT}% unlocks the Encore.</div>`;
+  qs('#srow').onclick=openSheet;
   updHud();
 }
 function updHud(){
@@ -1348,6 +1461,10 @@ function updHud(){
   qs('#srow').classList.toggle('hot',p>=ENCORE_AT);
   const vb=qs('#vb'); if(vb)vb.innerHTML=S.syncN?`Tonight: ${vibe()} · Match ${matchPct()}% · Know each other ${knowPct()}%`:'';
   const bf=qs('#bf'); if(bf)bf.innerHTML=buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('');
+  const ac=qs('#acts');
+  if(ac){const cur=S.plan[S.r],ci=actIdx(cur);
+    ac.innerHTML=S.acts.map((a,i)=>{const ks=a[1].filter(k=>S.plan.includes(k)),done=ks.filter(k=>S.plan.indexOf(k)<S.r).length,f=ks.length?done/ks.length:1;
+      return `<div class="act ${i===ci?'cur':''} ${S.r>=S.plan.length||i<ci?'done':''}"><i style="width:${S.r>=S.plan.length||i<ci?100:Math.round(f*100)}%"></i><span>${i===ci?'Act '+(i+1)+' · ':''}${a[0]}</span></div>`}).join('')}
   S.p.forEach((pl,i)=>{qs('#sk'+i).textContent=pl.streak>=2?`\u{1F525}${pl.streak}`:'';});
 }
 function tween(i,from,to){
@@ -1390,7 +1507,7 @@ function pickScreen(pi,kicker,q,opts,cb,extra=''){
 }
 function intro(key){
   const d=R[key];
-  return ready(()=>`<section class="intro"><div class="numeral">${String(S.r+1).padStart(2,'0')}</div><p class="eyebrow">Round ${S.r+1} of ${S.plan.length} · ${d.tag}</p><h1 class="title">${d.title}</h1><p class="lede">${d.lede}</p><ul class="rules">${d.rules.map(r=>`<li>${r}</li>`).join('')}</ul><button class="btn lg" id="nx">${d.cta||"Ready when you are"}</button></section>`);
+  return ready(()=>`<section class="intro"><div class="numeral">${String(S.r+1).padStart(2,'0')}</div><p class="eyebrow">Act ${actIdx(key)+1} · ${S.acts[actIdx(key)][0]} · Round ${S.r+1} of ${S.plan.length}</p><p class="eyebrow" style="margin-top:-6px">${d.tag}</p><h1 class="title">${d.title}</h1><p class="lede">${d.lede}</p><ul class="rules">${d.rules.map(r=>`<li>${r}</li>`).join('')}</ul><button class="btn lg" id="nx">${d.cta||"Ready when you are"}</button></section>`);
 }
 // Local 3-2-1, skipped when the round's result is already known (a reload catching up).
 function countdown(){
@@ -1450,9 +1567,10 @@ function hostLobby(submit){
   const B=bondLoad(); NET.hb={xp:B.xp||0,games:B.games||0,best:B.best||0}; live({b:NET.hb});
   stage(`<section class="hero">${lobbyHead()}<div id="pl"></div>
     <div class="group"><span class="lab">How spicy</span><div class="seg" id="heat">${HEAT.map((h,i)=>`<button data-v="${i}" class="${i===heat?'on':''}">${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
-    <div class="group"><span class="lab">How long</span><div class="seg two" id="len">
+    <div class="group"><span class="lab">How long</span><div class="seg" id="len">
       <button data-v="quick" class="${len==='quick'?'on':''}">Quick<small>7 rounds, about 25 min</small></button>
-      <button data-v="full" class="${len==='full'?'on':''}">Full night<small>10 rounds, about 45 min</small></button></div></div>
+      <button data-v="full" class="${len==='full'?'on':''}">Classic<small>10 rounds, about 45 min</small></button>
+      <button data-v="epic" class="${len==='epic'?'on':''}">Epic<small>15 rounds, about 80 min</small></button></div></div>
     <button class="btn lg" id="go" disabled>Deal us in</button></section>`);
   qa('#heat button').forEach(b=>b.onclick=()=>{heat=+b.dataset.v;qa('#heat button').forEach(x=>x.classList.toggle('on',x===b))});
   qa('#len button').forEach(b=>b.onclick=()=>{len=b.dataset.v;qa('#len button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -1486,8 +1604,14 @@ async function mainLoop(){
         await ready(()=>`<section><p class="eyebrow">Soulmate Encore</p><h2 class="q">Locked. You're at ${p}% sync.</h2><p class="sub">Reach ${ENCORE_AT}% before this point and a bonus round opens, worth big points for both of you. Next game, think a little more like the other person.</p><button class="btn lg" id="nx">On to the final question</button></section>`);
         S.r--; continue;
       }
+      const ai=actIdx(k);
+      if(S.r===0||ai!==actIdx(S.plan[S.r-1])){
+        if(S.r>0)await actBreak(actIdx(S.plan[S.r-1]),ai);
+        S.actStart[ai]=syncPct();
+      }
       updHud(); snapScores();
       await intro(k); await R[k].run();
+      S.hist.push({k,p:syncPct(),m:matchPct(),n:knowPct()});
     }
     S.r=S.plan.length; updHud();
     await finale();
@@ -1518,7 +1642,7 @@ function meldReveal2(q,A,G,n,tot,val,gv,pts){
     <button class="btn lg late" style="--d:2.2s" id="nx">${n<tot?'Next one':'Finish round'}</button></section>`;
 }
 async function runMeld(){
-  const list=take('meld',S.quick?4:5),tot=list.length;
+  const list=take('meld',S.quick?4:(S.epic?6:5)),tot=list.length;
   for(let i=0;i<tot;i++){
     const q=list[i],n=i+1;
     const res=(await both(submit=>pickScreen(ME,`Mind Meld ${n}/${tot} · Step 1. Your own answer`,q.q,q.o,a=>{
@@ -1882,6 +2006,166 @@ async function runEncore(){
     const m=a===b; addSync(q.d,m?1:0); if(m){award(0,4,1600);award(1,4,1600)}
     await ready(()=>meldReveal(q,a,b,n,3,'Encore',yes,no,'',m?1:0,m?4:0),()=>{if(m)after(1600,()=>{hearts();burst(.5,.4,70)});updHud()});
   }
+}
+
+/* ---------- Epic rounds ---------- */
+function textScreen(pi,kicker,head,ph,max,submit,btn='Send'){
+  stage(`<section class="p${pi}"><p class="eyebrow">${kicker}</p>${head}<textarea id="tx" maxlength="${max}" rows="3" placeholder="${esc(ph)}" style="width:100%;font:600 18px var(--body);padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;margin:8px 0;resize:none"></textarea><div class="sub" id="tc">0/${max}</div><button class="btn lg" id="go" disabled>${btn}</button></section>`,'p'+pi);
+  const tx=qs('#tx'); tx.oninput=()=>{qs('#go').disabled=!tx.value.trim();qs('#tc').textContent=tx.value.length+'/'+max};
+  qs('#go').onclick=()=>{const v=tx.value.trim();if(!v)return;qs('#go').disabled=true;submit(encodeURIComponent(v).replace(/~/g,'%7E'))};
+}
+const dec=v=>{try{return decodeURIComponent(v)}catch(e){return v}};
+
+/* Deep Cuts */
+async function runDeep(){
+  const list=take('deep',3);
+  for(let i=0;i<3;i++){
+    const q=list[i],n=i+1,first=i%2;
+    await ready(()=>`<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">Deep Cuts ${n}/3</span></div><h2 class="q">${esc(q.t)}</h2>
+      <p class="sub">${N(first)} answers first, out loud, properly. Then ${N(1-first)}. No rushing and no jokes to escape. Tap Next when you have both finished.</p><button class="btn lg" id="nx">We have both answered</button></section>`);
+    const r=(await both(submit=>pickScreen(ME,`How open was ${S.p[OT()].name} just now?`,'Rate their answer, honestly.',['They held back','They opened up','They were really open'],v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
+    // r[i] is what player i thought of the partner
+    [0,1].forEach(k=>{const h=r[1-k]+1;award(k,h,1500);S.p[k].st.hearts+=h});
+    addSync(q.d,(r[0]+r[1])/4);
+    await ready(()=>`<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">Deep Cuts ${n}/3</span></div><h2 class="q sm">${esc(q.t)}</h2>
+      <div class="duo">${[0,1].map(k=>`<div class="ans c${k}" style="--d:${.2+k*.6}s"><small>${esc(S.p[k].name)} opened up</small><b>${'\u2665'.repeat(r[1-k]+1)}</b><p style="color:var(--mute)">+${r[1-k]+1}</p></div>`).join('')}</div>
+      <div class="verdict late good" style="--d:1.2s"><h3>${r[0]+r[1]>=3?'That was real':'A good start'}</h3><p>${DIMS[q.d]} moved with the conversation. Ask each other one follow-up before moving on.</p></div>
+      <button class="btn lg late" style="--d:1.6s" id="nx">${n<3?'Next prompt':'Finish round'}</button></section>`,()=>{hearts();updHud()});
+  }
+}
+
+/* Would You Rather: debate */
+async function runWyr(){
+  const list=take('wyr',3);
+  for(let i=0;i<3;i++){
+    const q=list[i],n=i+1;
+    const res=(await both(submit=>pickScreen(ME,`Would You Rather ${n}/3`,'Would you rather...',[q.a,q.b],v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
+    const same=res[0]===res[1]; addSync(q.d,same?1:0);
+    if(same){award(0,2,1500);award(1,2,1500)}
+    await ready(()=>`<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">Would You Rather ${n}/3</span></div><h2 class="q sm">Would you rather...</h2>
+      <div class="duo">${res.map((v,k)=>`<div class="ans c${k}" style="--d:${.2+k*.6}s"><small>${esc(S.p[k].name)}</small><b>${esc(v?q.b:q.a)}</b></div>`).join('')}</div>
+      <div class="verdict late ${same?'good':''}" style="--d:1.4s"><h3>${same?'Same side. +2 each':'A split decision'}</h3><p>${same?'Now say why, in one sentence each. You might disagree about the reason.':'You each get 30 seconds to convince the other. Out loud. Dirty tactics are encouraged.'}</p></div>
+      <button class="btn lg late" style="--d:1.8s" id="nx">${same?(n<3?'Next one':'Finish round'):'Debate done. Time to vote'}</button></section>`,()=>{if(same)hearts();updHud()});
+    if(!same){
+      const v=(await both(submit=>pickScreen(ME,`Who argued better?`,`${S.p[OT()].name} made their case. Be honest.`,[`${S.p[OT()].name} did`,'Honest draw'],x=>{submit(x);lockedScr()}))).map(Number);
+      const pts=[0,0]; v.forEach((x,k)=>{if(x===0){pts[1-k]=2;award(1-k,2,1200)}});
+      await ready(()=>`<section><p class="eyebrow">The votes</p><h2 class="q">${pts[0]&&pts[1]?'Both of you were convincing.':pts[0]||pts[1]?`${N(pts[0]?0:1)} won the debate.`:'A diplomatic draw.'}</h2>
+        <div class="chips">${[0,1].map(k=>pts[k]?`<span class="chip gold">+2 ${esc(S.p[k].name)}</span>`:'').join('')||'<span class="chip">No points. Peace.</span>'}</div>
+        <button class="btn lg" id="nx">${n<3?'Next one':'Finish round'}</button></section>`,()=>updHud());
+    }
+  }
+}
+
+/* Story Time */
+async function runStory(){
+  const o=take('story',1)[0],lines=[];
+  const storyHtml=(arr)=>`<div class="story"><span class="op">${esc(o.t)}</span> ${arr.map(l=>`<span class="c${l.sp}">${esc(l.t)}</span>`).join(' ')}</div>`;
+  for(let k=0;k<4;k++){
+    const sp=k%2,snap=lines.slice();
+    const v=await input(sp,submit=>textScreen(sp,`Story Time · line ${k+1}/4`,storyHtml(snap)+`<p class="sub">${N(sp)}, add the next sentence. Make it good, or at least memorable.</p>`,'Write the next line...',140,submit),()=>waitScr(sp,`Story Time · line ${k+1}/4`,`${esc(S.p[sp].name)} is writing the next line.`));
+    lines.push({sp,t:dec(v)});
+  }
+  const mine=i=>lines.map((l,k)=>({l,k})).filter(x=>x.l.sp!==i);
+  const votes=(await both(submit=>pickScreen(ME,'Story Time · vote',"Which of your partner's lines was best?",mine(ME).map(x=>x.l.t),v=>{submit(v);lockedScr()}))).map(Number);
+  const chosen=votes.map((v,i)=>mine(i)[v].k);
+  chosen.forEach(k=>{const a=lines[k].sp;award(a,3,1800);S.p[a].st.hearts+=1});
+  await ready(()=>`<section><p class="eyebrow">The full story</p>${storyHtml(lines.map((l,k)=>({sp:l.sp,t:l.t+(chosen.includes(k)?' \u2605':'')})))}
+    <div class="verdict late good" style="--d:1s"><h3>${chosen.map(k=>esc(S.p[lines[k].sp].name)).filter((x,i,a)=>a.indexOf(x)===i).join(' and ')} took the stars.</h3><p>+3 for each line your partner picked. Read it aloud like a bedtime story.</p></div>
+    <button class="btn lg late" style="--d:1.4s" id="nx">On we go</button></section>`,()=>{burst(.5,.3,60);updHud()});
+}
+
+/* Love Notes */
+async function runNotes(){
+  const ps=take('notes',2);
+  for(let t=0;t<2;t++){
+    const sp=t,rd=1-t,p=ps[t];
+    const txt=dec(await input(sp,submit=>textScreen(sp,`Love Notes · ${t+1}/2`,`<h2 class="q sm">${esc(p.t)}</h2><p class="sub">${esc(S.p[rd].name)} will read it aloud, so write something you mean.</p>`,'Write it here...',220,submit,'Send it'),()=>waitScr(sp,`Love Notes · ${t+1}/2`,`${esc(S.p[sp].name)} is writing you a note. Look away, smile and wait.`)));
+    const h=+await input(rd,submit=>pickScreen(rd,`A note from ${S.p[sp].name}. Read it aloud, then rate it`,txt,['Sweet','Lovely','It melted me'],v=>{submit(v);lockedScr('Rating locked')},`<span class="chip">${esc(p.t)}</span>`),()=>waitScr(rd,`Love Notes · ${t+1}/2`,`${esc(S.p[rd].name)} is reading your note.`));
+    const hs=h+1; award(sp,hs,1500); S.p[sp].st.hearts+=hs; addSync('r',hs/3);
+    await ready(()=>`<section class="p${sp}"><p class="eyebrow">Love Notes</p><h2 class="q sm">${esc(txt)}</h2><div class="chips"><span class="chip gold">+${hs} ${esc(S.p[sp].name)}</span><span class="chip">${'\u2665'.repeat(hs)}</span></div>
+      <p class="sub">Now ${esc(S.p[rd].name)} says one thing back, out loud.</p><button class="btn lg" id="nx">${t<1?'Swap roles':'On we go'}</button></section>`,()=>{hearts();updHud()});
+  }
+}
+
+/* Act It Out */
+async function runAct(){
+  const words=take('act',2),secs=45;
+  for(let t=0;t<2;t++){
+    const ac=t,gu=1-t,word=words[t].t;
+    await ready(()=>`<section class="p${ac}"><p class="eyebrow">Act It Out · ${t+1}/2</p><h2 class="q">${N(ac)} acts. ${N(gu)} guesses.</h2><p class="sub">${N(ac)} will see a secret word. No talking, no mouthing, no pointing at things in the room. ${N(gu)}, watch the camera and shout guesses.</p><button class="btn lg" id="nx">Ready</button></section>`);
+    await countdown();
+    const rem=+await input(gu,submit=>{
+      let done=false;const t0=performance.now();
+      stage(`<section class="p${gu}"><div class="qtop"><span class="chip">${esc(S.p[ac].name)} is acting</span></div><div class="tbar" id="tbar"><i id="tb"></i><span id="tn">${secs}</span></div>
+        <p class="eyebrow">Shout your guesses on the call</p><button class="bigbtn" id="got">Got it</button></section>`,'p'+gu);
+      on('#got',()=>{if(done)return;done=true;clearTimers();submit(Math.max(1,Math.ceil(secs-(performance.now()-t0)/1000)))});
+      timerBar(secs,t0,()=>{if(done)return;done=true;clearTimers();submit(0)});
+    },()=>{
+      const t0=performance.now();
+      stage(`<section class="p${ac}"><div class="tbar" id="tbar"><i id="tb"></i><span id="tn">${secs}</span></div><p class="eyebrow">${N(ac)}, act this out</p><div class="word">${esc(word)}</div><p class="sub">Silently. Go big.</p></section>`,'p'+ac);
+      timerBar(secs,t0,null);
+    });
+    const ok=rem>0,pts=ok?(rem>=25?4:rem>=12?3:2):0;
+    addSync('t',ok?1:0); if(ok){award(0,pts,1500);award(1,pts,1500)}
+    await ready(()=>`<section class="p${ac}"><p class="eyebrow">${ok?'Guessed it':'Time ran out'}</p><h2 class="q">The word was <span style="color:var(--gold)">${esc(word)}</span></h2>
+      <div class="chips">${ok?`<span class="chip gold">+${pts} each</span><span class="chip">${secs-rem}s to guess</span>`:'<span class="chip">No points. Commendable effort.</span>'}</div>
+      <button class="btn lg" id="nx">${t<1?'Swap roles':'On we go'}</button></section>`,()=>{if(ok)burst(.5,.3,70);updHud()});
+  }
+}
+
+/* ---------- acts: recaps and the sync sheet ---------- */
+function spark(h,w=300,ht=70){
+  const pts=[{p:0,k:null}].concat(h); if(pts.length<2)return '';
+  const n=Math.max(S.plan.length,pts.length-1),x=i=>8+i/n*(w-16),y=p=>ht-6-p/100*(ht-12);
+  let ticks='',last=-1;
+  pts.forEach((q,i)=>{const a=q.k?actIdx(q.k):-1;if(a!==last&&i>0)ticks+=`<line x1="${x(i-1)}" y1="2" x2="${x(i-1)}" y2="${ht-2}" stroke="#ffffff22" stroke-dasharray="3 3"/>`;last=a});
+  const line=pts.map((q,i)=>`${x(i).toFixed(1)},${y(q.p).toFixed(1)}`).join(' ');
+  const e=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${w} ${ht}" class="spark" role="img" aria-label="Sync over the game">${ticks}<line x1="8" x2="${w-8}" y1="${y(ENCORE_AT)}" y2="${y(ENCORE_AT)}" stroke="#ffd16655" stroke-dasharray="2 4"/><polyline fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${line}"/><circle cx="${x(pts.length-1)}" cy="${y(e.p)}" r="4.5" fill="var(--gold)"/></svg>`;
+}
+function nextGoal(){
+  const p=syncPct();
+  if(S.syncN<6)return 'Answer a few more and your buffs can start unlocking.';
+  if(p<HBUFF)return `Reach ${HBUFF}% sync to unlock Harmony (+1 on big scores).`;
+  if(p<SOUL)return `Reach ${SOUL}% sync for Soul Link and to unlock the Encore.`;
+  return `Hold ${SOUL}% or higher to keep Soul Link and the Encore.`;
+}
+function areaRows(){return dimReport().sort((a,b)=>b.p-a.p).map(r=>`<div class="dimrow"><span>${DIMS[r.k]}</span><div class="dbar"><i style="--w:${r.p}%;--d:0s"></i></div><b>${r.p}%</b></div>`).join('')}
+function openSheet(){
+  if(!S||qs('#sheet'))return;
+  const rep=dimReport(),p=syncPct();
+  const kn=[0,1].map(i=>S.kn[i].total?Math.round(rate(i)*100):null);
+  const bufs=[
+    [harmonyOn(),'Harmony',`${HBUFF}% sync: +1 on every big score, both of you`],
+    [S.sense>=0,'Sixth Sense',S.sense>=0?`${S.p[S.sense].name} reads their partner best: +1 on every big score`:'Whoever guesses better, with a clear lead, gets +1 on big scores'],
+    [soulOn(),'Soul Link',`${SOUL}% sync: wrong wagers cost nothing`],
+    [p>=ENCORE_AT,'Soulmate Encore',`${ENCORE_AT}% sync at the Encore round unlocks a bonus round`]
+  ];
+  const d=document.createElement('div');d.id='sheet';
+  d.innerHTML=`<div class="shb"></div><div class="sh"><button class="x" aria-label="Close">\u2715</button>
+    <p class="eyebrow">Your sync</p><div class="pct">${p}%</div>
+    <div class="mk"><span>Match <b>${matchPct()}%</b></span><span>Know each other <b>${knowPct()}%</b></span></div>
+    ${kn[0]!==null&&kn[1]!==null?`<p class="sub">${esc(S.p[0].name)} reads ${esc(S.p[1].name)}: ${kn[0]}%. ${esc(S.p[1].name)} reads ${esc(S.p[0].name)}: ${kn[1]}%.</p>`:''}
+    <h4>Through the game</h4>${spark(S.hist)}
+    <div class="sub" style="font-size:12px">Dotted lines are acts. The gold dotted line is ${ENCORE_AT}%.</div>
+    <h4>By area</h4>${rep.length?areaRows():'<p class="sub">Answer some questions and the areas will appear.</p>'}
+    <h4>Buffs</h4><ul class="bfl">${bufs.map(b=>`<li class="${b[0]?'on':''}"><b>${b[0]?'\u2713':'\u{1F512}'} ${b[1]}</b><span>${esc(b[2])}</span></li>`).join('')}</ul>
+    <p class="sub"><b>Next:</b> ${esc(nextGoal())}</p></div>`;
+  document.body.appendChild(d);
+  const close=()=>d.remove(); d.querySelector('.x').onclick=close; d.querySelector('.shb').onclick=close;
+}
+function actBreak(prev,next){
+  const name=S.acts[prev][0],from=S.actStart[prev]||0,to=syncPct(),dl=to-from;
+  const rep=dimReport().sort((a,b)=>b.p-a.p),top=rep[0],low=rep.length>1?rep[rep.length-1]:null;
+  const nn=S.acts[next][0];
+  return ready(()=>`<section class="actbreak"><p class="eyebrow">Act ${prev+1} of ${S.acts.length} complete</p><h1 class="title" style="font-size:clamp(30px,8vw,48px)">${esc(name)}</h1>
+    <div class="couple"><small class="eyebrow">Sync</small><div class="pct">${to}%</div><p>${dl>0?'+':''}${dl} this act</p></div>
+    ${spark(S.hist)}
+    <p class="sub">${S.p[0].name} ${S.p[0].score}, ${S.p[1].name} ${S.p[1].score}.${top?` Strongest area: <b>${DIMS[top.k]}</b> (${top.p}%).`:''}${low&&low.k!==top.k?` Weakest: <b>${DIMS[low.k]}</b> (${low.p}%).`:''}</p>
+    <div class="chips">${buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('')}</div>
+    <p class="sub"><b>Goal:</b> ${esc(nextGoal())}</p>
+    <h2 class="sec">Up next: Act ${next+1}, ${esc(nn)}</h2><p class="sub">${esc(ACTBLURB[nn]||'')}</p>
+    <button class="btn lg" id="nx">Continue</button></section>`);
 }
 
 /* ---------- 9. Grand Finale: three beats ---------- */
