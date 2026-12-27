@@ -249,6 +249,14 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 .xpbar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:10px}
 .xpbar i{display:block;height:100%;width:var(--w);border-radius:9px;background:var(--gold);animation:grow 1.4s .2s both}
 .chip{white-space:normal}
+
+.bf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bf:empty{display:none}
+#vb{text-transform:none}
+.gs{margin-top:8px;font-size:13px;color:var(--mute)}
+.gs b{color:var(--text)}
+.gs .ok{color:var(--good,#5fd38d);font-weight:700}
+.gs .no{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -931,17 +939,81 @@ const DIMTALK={
  k:["What is something about you I might have wrong?","What do you think I'd say is your biggest dream?","What is a question about me you've always wanted to ask?"],
  t:["What did we do well as a team recently?","Where do you want more help from me?","What project could we take on together?"]
 };
+// Odd One Out: [dimension, prompt, six options]. Pick two that fit you and one that fits you least.
+const ODD=[
+["l","Things that could plausibly be on your phone right now:",["A 40-minute voice note you never replied to","Over 5,000 unread emails","A secret folder of memes","A food delivery app opened today","A meditation app you never open","A screenshot of a flight you'll never book"]],
+["l","Things you have done on a weekend:",["Slept past 1 pm","Reorganised a whole cupboard for fun","Watched an entire series in one sitting","Gone on a spontaneous drive","Cooked something ambitious","Said yes to a plan, then regretted it"]],
+["h","Things that would make you laugh out loud:",["Dad jokes","A well-timed meme","Someone slipping on a banana peel","Dark humour","An auntie's savage one-liner","Bad puns"]],
+["r","Things that make you feel loved:",["A surprise snack delivery","A long hug without talking","A thoughtful handwritten note","Being remembered in small details","A planned date night","Being defended in an argument"]],
+["f","Things you could picture in your future:",["A dog named after a food","A house with a big kitchen","Living abroad for a few years","A sunny balcony garden","A small business of your own","A bookshelf nobody else is allowed to touch"]],
+["s","Things you do around family:",["Hide in your room during a gathering","Become the designated photographer","Argue over who pays the bill","Do the dishes to escape conversations","Explain technology to a relative","Gossip in the kitchen"]],
+["m","Things you'd happily spend money on:",["A pricey coffee habit","Concert tickets","A good mattress","Fancy skincare","Weekend getaways","An overpriced gadget you don't need"]],
+["l","Things you have googled at 2 am:",["How to fix a small problem","Whether a food is safe past its date","What happened to a forgotten celebrity","Whether you are normal","A recipe you will never cook","Flight prices to somewhere random"]],
+["h","Things you have done to avoid a boring meeting or class:",["Doodled in the margins","Pretended your camera was broken","Planned a holiday in your head","Texted someone under the table","Laughed at the wrong moment","Napped with open eyes"]],
+["r","Things you'd do on a perfect date:",["Walk with no destination","Cook together and argue about salt","Visit a bookstore","Sit at a roadside chai stall","Try a hobby neither of you can do","Stay in with a film and no phones"]],
+["l","Food habits you could admit to:",["Eating Maggi at midnight","Putting ketchup on everything","Finishing leftovers straight from the fridge","Ordering the same dish every time","Never finishing a plate","Judging people by their chai"]],
+["f","Things you might want to do before 40:",["Run a marathon","Write a book","Own land somewhere beautiful","Learn a new language","Start a company","Visit every continent"]],
+["s","Things your friends would say about you:",["Always late, always forgiven","The one who plans everything","The group's therapist","Never replies to messages","Always has snacks","Talks to strangers on trains"]],
+["h","Things you do when you are nervous:",["Crack jokes","Go very quiet","Eat something","Clean something","Talk too fast","Pretend everything is fine"]],
+["r","Little things you secretly love:",["Being woken up by a kiss on the forehead","Sharing earphones","A good-morning text","Someone saving you the last bite","Holding hands in public","Falling asleep during a call"]],
+["l","Habits that belong in your daily routine:",["Scrolling before getting out of bed","A strict morning routine","Skipping breakfast","Writing a to-do list","Chai at the same time daily","Gym, but only in your head"]],
+["m","Things about money and you:",["You track every rupee","You never check your balance","You love a good discount","You pay for others without thinking","You save for a rainy day","You regret impulse buys within an hour"]],
+["h","Memes and trends you have secretly followed:",["A reel you watched ten times","A trending sound you hummed all day","A Bollywood dialogue you quote constantly","A sports rant","A cat video marathon","A conspiracy theory video"]],
+["f","Things that matter more to you than you admit:",["Having a quiet home","Being near family","Travel and freedom","A stable career","Good friendships","Having a creative outlet"]],
+["s","Things you would do at a wedding:",["Dance without shame","Hide near the food counter","Network like it's a conference","Judge the decor loudly","Cry during the vidaai","Count how many relatives ask about your plans"]],
+["l","Ways you'd spend a surprise day off:",["Sleep, then sleep again","Plan something big","Visit a place from your childhood","Cook for someone","Binge a show","Do absolutely nothing, proudly"]],
+["r","Things that annoy you slightly in love:",["Slow replies","Leaving lights on","Forgetting plans","Chewing loudly","Taking too long to pick a restaurant","Going silent after an argument"]],
+["h","Things you might say in a heated debate:",["\"Let's agree to disagree\"","\"I read it somewhere\"","\"Fine, you're right\"","\"Wait, let me Google it\"","\"Technically...\"","\"I'm not angry, I'm hungry\""]],
+["l","Things in your bag or on your desk right now:",["A forgotten receipt","Three half-used pens","An unopened snack","A charger that doesn't work","A book you haven't read","A hair tie, always"]],
+["f","Dream trips you could imagine taking:",["A road trip across Rajasthan","A month in the mountains","A beach with no Wi-Fi","A city you can't pronounce","A train journey across the country","A food tour with no plan"]],
+["m","Things you'd splurge on for a partner:",["A surprise trip","A designer something","A really thoughtful gift","An expensive dinner","Tickets to a live show","A quiet, perfect day"]],
+["s","Roles you play in your family:",["The peacemaker","The one who forgets birthdays","The family's tech support","The one with strong opinions","The one who always shows up","The one nobody can say no to"]],
+["h","Things you've done in a video call:",["Forgotten you were unmuted","Pretended the internet froze","Eaten with the camera off","Spoken without sound for a minute","Waved at a screen","Laughed at your own joke"]],
+["r","Things you might do after a fight:",["Send a meme to break the ice","Sleep it off","Make tea for both","Pretend nothing happened","Write a long message and delete it","Go for a walk, then call"]],
+["l","Things you could say about your sleep:",["Night owl, forever","A strict 10 pm bedtime","Falls asleep mid-conversation","Needs a fan and three pillows","Always dreams in detail","Wakes up before the alarm"]],
+["f","Things you might want in a home:",["A giant window","A tiny cosy bedroom","A place for guests","A proper study","A balcony with a swing","A kitchen made for entertaining"]],
+["h","Your possible guilty pleasures:",["Reality TV","90s Bollywood songs","Cringe romcoms","Ridiculous video games","Cartoons on a weekend","Reading fan fiction"]],
+["s","Friend-group behaviours you recognise:",["You're always the photographer","You plan trips that never happen","You send reels, not messages","You leave the group chat on mute","You are the first to arrive","You cancel last minute"]],
+["m","Money situations you could be in:",["Splitting a bill to the last rupee","Lending money and forgetting","Buying something because it's on sale","Keeping a secret savings pot","Overpaying for convenience","Negotiating with an auto driver for sport"]],
+["r","Ways you might flirt:",["Teasing relentlessly","Sending a song","Dramatic compliments","Silent staring","Bringing food","Terrible pick-up lines"]],
+["l","Things you'd claim about your cooking:",["You can survive on Maggi","You make a decent dal","You burn water","You can follow any recipe","You improvise everything","You watch cooking videos and never cook"]],
+["h","What is your humour like on a typical day:",["Sarcastic","Silly","Dry and understated","Observational","Loud","Self-deprecating"]],
+["f","What do you daydream about:",["Quitting everything for a tiny café","Winning a lot of money","Starting over in another country","Writing the perfect speech","Being a different profession","Living near the sea"]]
+];
+// Closest Wins: [question, answer, unit, fun fact]. Closest guess wins.
+const NUM=[
+["How many runs did Sachin Tendulkar score in international cricket? (in thousands)",34.3,"thousand","34,357 across Tests and ODIs, plus 12 in T20Is."],
+["How many Test centuries did Sachin Tendulkar score?",51,"","The only man ever to hit 51 Test hundreds."],
+["How many languages are on the 8th Schedule of the Indian Constitution?",22,"","Plus 1,600 or so other languages are spoken. Welcome to India."],
+["In what year did India win its first Cricket World Cup?",1983,"","Kapil's Devils beat the West Indies at Lord's."],
+["How tall is the Statue of Unity in metres?",182,"m","The tallest statue in the world."],
+["How many Grand Slam singles titles did Rafael Nadal win?",22,"","14 of them at the French Open."],
+["How many episodes does 'Friends' have in total?",236,"","Across ten seasons."],
+["How many Harry Potter books are there?",7,"","Plus a play, plus a lot of trivia."],
+["How many Oscars did Titanic win?",11,"","It tied the record for most wins at the time."],
+["How many people live in India? (in billions)",1.43,"billion","The most populous country in the world."],
+["How many km long is the Great Wall of China? (in thousands)",21.2,"thousand km","Not visible from space, sadly."],
+["How many keys are on a standard piano?",88,"","52 white, 36 black."],
+["How many time zones does Russia have?",11,"","The most of any country."],
+["How many years did it take to build the Taj Mahal? (roughly)",22,"years","From about 1631 to 1653."],
+["How many countries are there in the world? (UN members)",193,"","Plus two observer states."],
+["How many states does India have?",28,"","Plus 8 union territories."],
+["What is the height of Mount Everest in metres? (roughly)",8849,"m","The latest measurement is 8,848.86 m."],
+["How many players are in a kabaddi team on the mat?",7,"","Twelve in the squad."],
+["How many degrees Celsius is the average body temperature?",37,"°C","98.6 °F, give or take."],
+["How many times does the average person blink per minute? (roughly)",15,"","Less when staring at a screen."]
+];
 const R={
- meld:{title:"Mind Meld",tag:"Teamwork",lede:"Pick the same answer and you both score. Pick different ones and you owe each other a defence.",rules:["You each choose in secret, on your own screen.","An exact match scores +2 each. On scale questions, one step apart still earns +1.","Every answer moves your Sync meter, area by area. No hints over the call."],run:runMeld},
+ meld:{title:"Mind Meld",tag:"Teamwork",lede:"Pick the same answer and you both score. Pick different ones and you owe each other a defence.",rules:["Step 1: pick your own answer, in secret.","Step 2: guess what your partner picked.","Reading them right scores +2, and +3 if you also matched. Matching alone lifts your Sync meter but scores nothing.","Sync unlocks buffs. Watch the meter."],run:runMeld},
  trivia:{title:"Brain Duel",tag:"Head to head",lede:"Real trivia, real stakes. You alternate questions. Miss one and your partner can steal it.",rules:["15 seconds. Answer in under 5 for a speed bonus.","Three correct in a row triggers a streak bonus.","Use your 50/50 or Double before you answer. Double wins twice as much and costs 1 if you miss."],run:runTrivia},
  guess:{title:"Guess Me",tag:"How well do you know them",lede:"One of you answers about yourself in secret. The other tries to read your mind.",rules:["Answer honestly. Your partner then guesses.","A correct guess scores +3, and the answerer gets +1 for being so readable.","Roles swap every question."],run:runGuess},
  hot:{title:"Point Fingers",tag:"Teamwork",lede:"Who is more likely to...? You both point at once, and neither sees the other's choice first.",rules:["Tap Me, or tap your partner. Answers stay hidden until you both lock in.","Same verdict scores +1 each and goes on the permanent record.","Disagreement is allowed. Litigation is encouraged."],run:runHot},
  rapid:{title:"Rapid Fire",tag:"Speed",lede:"Thirty seconds. One category. Say answers out loud on your call while your partner judges.",rules:["No repeats, no pausing, no \"hang on\".","The judge taps Count it for every valid answer. The speaker watches the count live.","Each answer scores a point. The better round wins +2."],run:runRapid},
  draw:{title:"Draw It",tag:"Teamwork",lede:"Teamwork with questionable artistic talent.",rules:["The drawer sees a secret word and draws it. The guesser watches live and shouts guesses on the call.","The guesser taps Got it. A faster guess pays both of you more.","45 seconds each. Your art goes in the gallery."],run:runDraw},
  dare:{title:"Truth or Tease",tag:"Cards",lede:"Three cards, face down. Pick one and own it, on camera.",rules:["Do the dare or answer the truth, properly.","Your partner rates your performance in hearts. Hearts are your points.","Pass once for free. After that, chickening out costs a point."],run:runDare},
- lies:{title:"Two Truths and a Lie",tag:"Bluffing",lede:"Look into the camera and mislead them. Gently.",rules:["Tell three things out loud on the call. Two true, one false.","The guesser picks the lie on their screen.","Fool them for +3. Catch the lie for +3."],run:runLies},
+ odd:{title:"Odd One Out",tag:"How well do you know them",lede:"Pick two things that sound like you and one that does not. Your partner finds the odd one.",rules:["Choose two that fit you, then the one that fits you least.","Your partner sees all three, shuffled, and picks the odd one out.","Spot it for +3. Stay mysterious for +2."],run:runOdd},
  encore:{title:"Soulmate Encore",tag:"Unlocked at 70% sync",lede:"You earned this. Three lightning questions, and only an exact match scores.",rules:["Pick in secret, same as Mind Meld.","An exact match is worth +4 each.","It counts toward your sync meter too."],run:runEncore,cta:"Let's go"},
- final:{title:"Double or Nothing",tag:"Finale",lede:"One last question. Wager what you dare, and answer in secret.",rules:["Pick a wager first. You see only the category.","Right wins your wager. Wrong loses it.","Scores are revealed together. Brace."],run:runFinal,cta:"Bring it on"}
+ final:{title:"Grand Finale",tag:"Finale",lede:"Three beats. A number, a team bet, and a wager.",rules:["Closest Wins: nearest number takes the points.","Sync or Sink: match answers to bank a pot built from your sync.","Double or Nothing: wager on one last trivia question."],run:runFinal,cta:"Bring it on"}
 };
 const HEAT=[["Sweet","Warm and wholesome"],["Flirty","Raised eyebrows"],["Spicy","Tasteful, but bring water"]];
 
@@ -1050,8 +1122,8 @@ function mk(i,name){return {i,name,score:0,streak:0,best:0,pu:{fifty:1,dbl:1,pas
 function newGame(cfg){
   const quick=cfg.len==='quick';
   S={cfg,quick,heat:cfg.heat,r:0,
-    plan:quick?['meld','trivia','guess','rapid','dare','encore','final']:['meld','trivia','guess','hot','rapid','draw','dare','lies','encore','final'],
-    p:[mk(0,cfg.names[0]),mk(1,cfg.names[1])],dim:{},syncN:0,mis:[],harm:[],used:{},encoreDone:false,verdicts:[],accused:[0,0],gallery:[]};
+    plan:quick?['meld','trivia','guess','rapid','dare','encore','final']:['meld','trivia','guess','hot','rapid','draw','dare','odd','encore','final'],
+    p:[mk(0,cfg.names[0]),mk(1,cfg.names[1])],dim:{},kn:[{hit:0,total:0},{hit:0,total:0}],sense:-1,bf:'',syncN:0,mis:[],harm:[],used:{},encoreDone:false,verdicts:[],accused:[0,0],gallery:[]};
   seedRng(cfg.seed);
   qs('#hud').hidden=false; buildHud();
 }
@@ -1065,7 +1137,9 @@ function bankRaw(key){
     case'hot':return HOT.filter(h=>(h.l||0)<=S.heat);
     case'rapid':return RAPID;
     case'draw':return DRAW;
-    case'lies':return LIES;
+    case'odd':return ODD.map(([d,q,o])=>({d,q,o}));
+    case'num':return NUM.map(([q,a,u,f])=>({q,a,u,f}));
+    case'sink':return ENCORE.map(([d,q,o])=>({d,q,o}));
     case'dare':return DARES.filter(d=>d.l<=S.heat);
   }
 }
@@ -1091,9 +1165,44 @@ function addSync(d,v){
   const x=S.dim[d]||(S.dim[d]={hit:0,total:0}); x.hit+=v; x.total++; S.syncN++;
   const pct=syncPct();
   setTimeout(()=>{const e=qs('#sd');if(e){e.textContent=`${DIMS[d]}: ${v>=1?'in sync':v>0?'close':'apart'}`;e.className='sd '+(v>=1?'up':v>0?'mid':'dn')}},0);
-  if(S.syncN>=6)HARM.forEach(t=>{if(pct>=t&&!S.harm.includes(t)){S.harm.push(t);award(0,3,2200);award(1,3,2200);setTimeout(()=>toast(`Harmony bonus. ${t}% in sync, +3 each.`),2200)}});
+  if(S.syncN>=6)HARM.forEach(t=>{if(pct>=t&&!S.harm.includes(t)){S.harm.push(t);award(0,3,2200,true);award(1,3,2200,true);setTimeout(()=>toast(`Harmony bonus. ${t}% in sync, +3 each.`),2200)}});
+  checkBuffs();
   if(pct>=ENCORE_AT&&!S.encoreHinted&&S.plan.includes('encore')){S.encoreHinted=true;setTimeout(()=>toast('70% sync. The Soulmate Encore is on if you hold it.'),2600)}
 }
+/* ---------- buffs: what the sync meter unlocks ---------- */
+const HBUFF=50,SOUL=70;
+const rate=i=>S.kn[i].total?S.kn[i].hit/S.kn[i].total:0;
+function senseOf(){
+  if(S.kn[0].total<3||S.kn[1].total<3)return -1;
+  const d=rate(0)-rate(1); return Math.abs(d)>=.15?(d>0?0:1):-1;
+}
+const harmonyOn=()=>S.syncN>=6&&syncPct()>=HBUFF;
+const soulOn=()=>S.syncN>=6&&syncPct()>=SOUL;
+function buffBonus(i){return (harmonyOn()?1:0)+(S.sense===i?1:0)}
+function matchPct(){const ks=Object.keys(S.dim).filter(k=>k!=='k');return ks.length?Math.round(ks.reduce((a,k)=>a+S.dim[k].hit/S.dim[k].total,0)/ks.length*100):0}
+function knowPct(){const x=S.dim.k;return x&&x.total?Math.round(x.hit/x.total*100):0}
+function vibe(){
+  const ks=Object.keys(S.dim).filter(k=>k!=='k'&&k!=='t').sort((a,b)=>S.dim[b].total-S.dim[a].total||(a<b?-1:1)).slice(0,2);
+  return ks.length?ks.map(k=>DIMS[k].toLowerCase()).join(' and '):'warming up';
+}
+function buffLine(){
+  const b=[]; if(harmonyOn())b.push('Harmony: +1 on every big score');
+  if(S.sense>=0)b.push(`${S.p[S.sense].name}: Sixth Sense, +1 on every big score`);
+  if(soulOn())b.push('Soul Link: wrong wagers cost nothing');
+  return b;
+}
+function checkBuffs(){
+  S.sense=senseOf();
+  const now=buffLine().join('|'),old=S.bf; S.bf=now;
+  if(now!==old){
+    const a=now?now.split('|'):[],o=old?old.split('|'):[];
+    const gain=a.filter(x=>!o.includes(x));
+    if(gain.length)setTimeout(()=>toast('Buff unlocked. '+gain[0]),2600);
+    setTimeout(updHud,0);
+  }
+}
+// One player's guess about the other: counts for sync (Knowing each other) and for the buff race.
+function addKnow(i,v){S.kn[i].hit+=v;S.kn[i].total++;addSync('k',v);checkBuffs()}
 function toast(msg){const e=qs('#toast');if(!e)return;e.textContent=msg;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 
 /* ---------- scoreboard ---------- */
@@ -1103,7 +1212,7 @@ function buildHud(){
   <div class="hm"><span id="hr"></span></div>
   <div class="hp c1 right" id="hp1"><span class="hk" id="sk1"></span><span class="hs" id="sc1">0</span>${y(1)}<span class="hn">${esc(S.p[1].name)}</span></div>
   <div class="syncrow" id="srow"><span class="sl">Sync</span><div class="sbar"><i id="sy"></i>${HARM.map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%" title="Reach ${ENCORE_AT}% to unlock the Soulmate Encore">\u2605</b></div><span id="hl">0%</span></div>
-  <div class="sd" id="sd">Answer together to fill the meter. ${ENCORE_AT}% unlocks the Encore.</div>`;
+  <div class="sd" id="vb"></div><div class="bf" id="bf"></div><div class="sd" id="sd">Answer together to fill the meter. ${ENCORE_AT}% unlocks the Encore.</div>`;
   updHud();
 }
 function updHud(){
@@ -1111,6 +1220,8 @@ function updHud(){
   qs('#hr').textContent=`Round ${Math.min(S.r+1,S.plan.length)}/${S.plan.length}`;
   const p=syncPct(); qs('#sy').style.width=p+'%'; qs('#hl').textContent=p+'%';
   qs('#srow').classList.toggle('hot',p>=ENCORE_AT);
+  const vb=qs('#vb'); if(vb)vb.innerHTML=S.syncN?`Tonight: ${vibe()} · Match ${matchPct()}% · Know each other ${knowPct()}%`:'';
+  const bf=qs('#bf'); if(bf)bf.innerHTML=buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('');
   S.p.forEach((pl,i)=>{qs('#sk'+i).textContent=pl.streak>=2?`\u{1F525}${pl.streak}`:'';});
 }
 function tween(i,from,to){
@@ -1120,7 +1231,8 @@ function tween(i,from,to){
   requestAnimationFrame(f);
 }
 // State changes at once (both devices must agree); only the on-screen flourish waits for `delay`.
-function award(i,n,delay=0){
+function award(i,n,delay=0,raw=false){
+  if(!raw&&n>=2)n+=buffBonus(i);
   const p=S.p[i]; p.score=Math.max(0,p.score+n);
   if(!n)return;
   setTimeout(()=>{
@@ -1266,19 +1378,36 @@ function meldReveal(q,a,b,n,tot,label,yes,no,close,val,ptsEach){
     <div class="verdict late ${m||near?'good':''}" style="--d:1.6s"><h3>${m?'In sync':near?'So close':'Plot twist'}</h3><p>${m?yes:near?close:no}</p>${ptsEach?`<div class="chips"><span class="chip gold">+${ptsEach} each</span><span class="chip">${DIMS[q.d]} ${m?'up':near?'up a little':'down'}</span></div>`:`<div class="chips"><span class="chip">${DIMS[q.d]} down</span></div>`}</div>
     <button class="btn lg late" style="--d:2s" id="nx">${n<tot?'Next one':'Finish round'}</button></section>`;
 }
+const near=(q,x,y)=>x===y?1:(q.sc&&Math.abs(x-y)===1?.5:0);
+function meldReveal2(q,A,G,n,tot,val,gv,pts){
+  const tag=i=>gv[i]>=1?'read right':gv[i]>0?'close':'missed';
+  const bothRead=gv[0]>=1&&gv[1]>=1,m=val>=1;
+  const head=m&&bothRead?'In sync and reading each other':m?'Same answer, but nobody saw it coming':bothRead?'Different, but you read each other':(gv[0]||gv[1])?'One of you read the other':'Plot twist';
+  const line=m&&bothRead?pick(MELD_YES):m?'You think alike, but you cannot read each other yet. The meter went up, no points.':bothRead?'Different answers, perfect reading. Respect for both.':(gv[0]||gv[1])?'Half a mind reader is still a mind reader.':pick(MELD_NO);
+  const card=i=>`<div class="ans c${i}" style="--d:${.2+i*.7}s"><small>${esc(S.p[i].name)}</small><b>${esc(q.o[A[i]])}</b><p class="gs">Thought ${esc(S.p[1-i].name)} would pick<br><b>${esc(q.o[G[i]])}</b> <span class="${gv[i]>0?'ok':'no'}">${tag(i)}</span></p></div>`;
+  return `<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">Mind Meld ${n}/${tot}</span></div><h2 class="q sm">${esc(q.q)}</h2>
+    <div class="duo">${card(0)}${card(1)}</div>
+    <div class="verdict late ${m||bothRead?'good':''}" style="--d:1.8s"><h3>${head}</h3><p>${line}</p>
+    <div class="chips"><span class="chip">${DIMS[q.d]} ${val>=1?'up':val>0?'up a little':'down'}</span><span class="chip">Knowing each other ${gv[0]+gv[1]>=1?'up':'down'}</span>${[0,1].map(i=>pts[i]?`<span class="chip gold">+${pts[i]} ${esc(S.p[i].name)}</span>`:'').join('')}</div></div>
+    <button class="btn lg late" style="--d:2.2s" id="nx">${n<tot?'Next one':'Finish round'}</button></section>`;
+}
 async function runMeld(){
-  const list=take('meld',S.quick?4:6),tot=list.length;
+  const list=take('meld',S.quick?4:5),tot=list.length;
   for(let i=0;i<tot;i++){
-    const q=list[i],n=i+1,yes=pick(MELD_YES),no=pick(MELD_NO),close=pick(MELD_CLOSE);
-    const [a,b]=(await both(submit=>pickScreen(ME,`Mind Meld · ${n}/${tot}. Choose in secret`,q.q,q.o,v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
-    const val=a===b?1:(q.sc&&Math.abs(a-b)===1?.5:0), pts=val>=1?2:(val>0?1:0);
+    const q=list[i],n=i+1;
+    const res=(await both(submit=>pickScreen(ME,`Mind Meld ${n}/${tot} · Step 1. Your own answer`,q.q,q.o,a=>{
+      pickScreen(ME,`Mind Meld ${n}/${tot} · Step 2. Now guess ${S.p[OT()].name}'s answer`,q.q,q.o,g=>{submit(a+','+g);lockedScr()},`${dimChip(q.d)}<span class="chip gold">You picked: ${esc(q.o[a])}</span>`);
+    },dimChip(q.d)))).map(s=>s.split(',').map(Number));
+    const A=[res[0][0],res[1][0]],G=[res[0][1],res[1][1]];
+    const val=near(q,A[0],A[1]);
     addSync(q.d,val);
-    if(pts){award(0,pts,1600);award(1,pts,1600)}
-    else if(['f','m','s','r'].includes(q.d)&&S.mis.length<8)S.mis.push({d:q.d,q:q.q,a:[q.o[a],q.o[b]]});
-    await ready(()=>meldReveal(q,a,b,n,tot,'Mind Meld',yes,no,close,val,pts),()=>{if(val>0)after(1600,()=>hearts());updHud()});
+    const gv=[near(q,G[0],A[1]),near(q,G[1],A[0])];
+    const pts=gv.map(v=>v>=1?(val>=1?3:2):(v>0?1:0));
+    gv.forEach((v,k)=>{addKnow(k,v);if(pts[k])award(k,pts[k],1800)});
+    if(val===0&&['f','m','s','r'].includes(q.d)&&S.mis.length<8)S.mis.push({d:q.d,q:q.q,a:[q.o[A[0]],q.o[A[1]]]});
+    await ready(()=>meldReveal2(q,A,G,n,tot,val,gv,pts),()=>{if(val>0||gv[0]+gv[1]>0)after(1800,()=>hearts());updHud()});
   }
 }
-
 /* ---------- 2. Brain Duel ---------- */
 function triOptsHtml(q,disabled){return `<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-i="${k}" ${disabled?'disabled':''}><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>`}
 function triHead(q,pi,steal,meta,eyebrow){
@@ -1361,7 +1490,7 @@ async function runGuess(){
       ()=>waitScr(an,`Guess Me · ${k}/${n}`,`${esc(S.p[an].name)} is answering about themselves. No peeking.`));
     const g=+await input(gu,submit=>pickScreen(gu,`Guess Me · ${k}/${n}. What did ${N(an)} pick?`,q.q,q.o,v=>{submit(v);lockedScr('Guess locked')}),
       ()=>waitScr(gu,`Guess Me · ${k}/${n}`,`${esc(S.p[gu].name)} is trying to read your mind.`));
-    const ok=a===g; S.p[gu].st.gt++; addSync('k',ok?1:0);
+    const ok=a===g; S.p[gu].st.gt++; addKnow(gu,ok?1:0);
     if(ok){S.p[gu].st.gr++;award(gu,3,1600);award(an,1,1600)}
     await ready(()=>`<section><div class="qtop">${dimChip('k')}<span class="chip dim">Guess Me ${k}/${n}</span></div><h2 class="q sm">${esc(q.q)}</h2>
       <div class="duo"><div class="ans c${an}" style="--d:.2s"><small>${esc(S.p[an].name)} picked</small><b>${esc(q.o[a])}</b></div>
@@ -1553,41 +1682,48 @@ async function runDare(){
   }
 }
 
-/* ---------- 8. Two Truths and a Lie ---------- */
-const numOpts=()=>`<div class="opts" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button class="opt" data-n="${n}" style="justify-content:center;font:900 34px var(--display);min-height:110px">${n}</button>`).join('')}</div>`;
-async function runLies(){
-  const topics=take('lies',2);
+/* ---------- 8. Odd One Out ---------- */
+const ODD_ORD=[[0,1,2],[1,2,0],[2,0,1],[2,1,0],[0,2,1],[1,0,2]];
+async function runOdd(){
+  const list=take('odd',2);
   for(let t=0;t<2;t++){
-    const sp=t,gu=1-t,topic=topics[t];
-    await input(sp,submit=>{
-      stage(`<section class="p${sp}"><p class="eyebrow">Two Truths and a Lie · ${t+1}/2</p><h2 class="q">${N(sp)}, tell ${N(gu)} three things about <span style="color:var(--gold)">${esc(topic)}</span>.</h2>
-        <p class="sub">Two true, one false, in any order. Say them out loud on the call and keep a straight face. Make the lie believable. Make the truths unbelievable.</p>
-        <button class="btn lg" id="go">All three said. Time to guess</button></section>`,'p'+sp);
-      on('#go',()=>submit(1),true);
-    },()=>{
-      stage(`<section class="p${sp}"><p class="eyebrow">Two Truths and a Lie · ${t+1}/2</p><h2 class="q">${N(sp)} will tell you three things about <span style="color:var(--gold)">${esc(topic)}</span>.</h2>
-        <p class="sub">Listen on the call. Two are true. One is not. Keep count of the order, because you'll pick the lie next.<span class="dots"><i></i><i></i><i></i></span></p></section>`,'p'+sp);
-    });
-    const g=+await input(gu,submit=>{
-      stage(`<section class="p${gu}"><p class="eyebrow">${N(gu)}, decide</p><h2 class="q">Which one was the lie?</h2><p class="sub">Statement one, two or three, in the order ${esc(S.p[sp].name)} said them.</p>${numOpts()}</section>`,'p'+gu);
-      on('.opt',b=>{qa('.opt').forEach(x=>x.disabled=true);b.classList.add('sel');after(450,()=>{submit(b.dataset.n);lockedScr('Guess locked')})},true);
-    },()=>waitScr(gu,'Deciding','Your partner is choosing which statement was the lie.'));
-    const lie=+await input(sp,submit=>{
-      stage(`<section class="p${sp}"><p class="eyebrow">${N(sp)}, confess</p><h2 class="q">Which statement was really the lie?</h2>${numOpts()}</section>`,'p'+sp);
-      on('.opt',b=>{qa('.opt').forEach(x=>x.disabled=true);b.classList.add('sel');after(450,()=>submit(b.dataset.n))},true);
-    },()=>waitScr(sp,'Guess locked in',`${esc(S.p[sp].name)} is about to confess which one was the lie.`));
-    const caught=lie===g;
-    if(caught){S.p[gu].st.spot++;award(gu,3)}else{S.p[sp].st.fool++;award(sp,3)}
-    updHud();
-    await ready(()=>`<section class="p${caught?gu:sp}"><p class="eyebrow">The lie was number ${lie}. ${esc(S.p[gu].name)} guessed ${g}.</p>
-      <h2 class="q">${caught?`${N(gu)} caught it.`:`${N(sp)} got away with it.`}</h2>
-      <p class="sub">${caught?`${esc(S.p[sp].name)}'s poker face needs work. +3 to ${esc(S.p[gu].name)}.`:`${esc(S.p[gu].name)} fell for it. +3 to ${esc(S.p[sp].name)}, who should consider a career in espionage.`}</p>
-      <button class="btn lg" id="nx">${t<1?'Swap roles':'On we go'}</button></section>`,()=>{(caught?burst:hearts)(.5,.3,60)});
+    const sp=t,gu=1-t,q=list[t],k=t+1;
+    const trip=(await input(sp,submit=>{
+      const step1=()=>{
+        let sel=[];
+        stage(`<section class="p${sp}"><div class="qtop">${dimChip(q.d)}<span class="chip dim">Odd One Out ${k}/2</span></div><p class="eyebrow">${N(sp)}, step 1. Pick the two that sound most like you</p><h2 class="q sm">${esc(q.q)}</h2>
+          <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCDEF'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+          <button class="btn lg" id="go" disabled>Lock in these two</button></section>`,'p'+sp);
+        qa('.opt').forEach(b=>b.onclick=()=>{
+          const i=+b.dataset.i,at=sel.indexOf(i);
+          if(at>=0){sel.splice(at,1);b.classList.remove('sel')}else if(sel.length<2){sel.push(i);b.classList.add('sel')}
+          qs('#go').disabled=sel.length!==2;
+        });
+        qs('#go').onclick=()=>step2(sel.slice());
+      };
+      const step2=two=>{
+        const rest=q.o.map((o,i)=>i).filter(i=>!two.includes(i));
+        stage(`<section class="p${sp}"><div class="qtop">${dimChip(q.d)}<span class="chip dim">Odd One Out ${k}/2</span></div><p class="eyebrow">${N(sp)}, step 2. Which of the rest sounds least like you?</p><h2 class="q sm">${esc(q.q)}</h2>
+          <div class="opts">${rest.map(i=>`<button class="opt" data-i="${i}"><b>${'ABCDEF'[i]}</b><span>${esc(q.o[i])}</span></button>`).join('')}</div></section>`,'p'+sp);
+        qa('.opt').forEach(b=>b.onclick=()=>{qa('.opt').forEach(x=>x.disabled=true);b.classList.add('sel');const odd=+b.dataset.i;after(420,()=>{submit(`${two[0]},${two[1]},${odd}`);lockedScr('Picks locked')})});
+      };
+      step1();
+    },()=>waitScr(sp,`Odd One Out ${k}/2`,`${esc(S.p[sp].name)} is choosing two things that fit them and one that does not. Do not peek.`))).split(',').map(Number);
+    const ord=ODD_ORD[(S.cfg.seed+t)%6],shown=ord.map(x=>trip[x]),odd=trip[2];
+    const g=+await input(gu,submit=>pickScreen(gu,`${N(gu)}, two of these fit ${N(sp)}. One fits least. Which is the odd one out?`,q.q,shown.map(i=>q.o[i]),v=>{submit(v);lockedScr('Guess locked')},`${dimChip(q.d)}<span class="chip dim">Odd One Out ${k}/2</span>`),
+      ()=>waitScr(gu,`Odd One Out ${k}/2`,`${esc(S.p[gu].name)} is working out which one is the odd one out.`));
+    const ok=shown[g]===odd;
+    addKnow(gu,ok?1:0);
+    if(ok){S.p[gu].st.spot++;award(gu,3,1600)}else{S.p[sp].st.fool++;award(sp,2,1600)}
+    await ready(()=>`<section class="p${ok?gu:sp}"><div class="qtop">${dimChip(q.d)}<span class="chip dim">Odd One Out ${k}/2</span></div><h2 class="q sm">${esc(q.q)}</h2>
+      <div class="opts">${trip.slice(0,2).map(i=>`<button class="opt right" disabled><b>\u2713</b><span>${esc(q.o[i])}<br><small>fits ${esc(S.p[sp].name)}</small></span></button>`).join('')}<button class="opt ${ok?'right':'wrong'}" disabled style="grid-column:1/-1"><b>?</b><span>${esc(q.o[odd])}<br><small>${esc(S.p[sp].name)}'s odd one out. ${esc(S.p[gu].name)} guessed ${esc(q.o[shown[g]])}.</small></span></button></div>
+      <div class="verdict late ${ok?'good':''}" style="--d:1s"><h3>${ok?`${esc(S.p[gu].name)} knows ${esc(S.p[sp].name)}`:`${esc(S.p[sp].name)} stays mysterious`}</h3><p>${ok?'Odd one spotted. +3.':`Wrong pick. +2 for ${esc(S.p[sp].name)}.`} Now tell each other why, out loud.</p></div>
+      <button class="btn lg late" style="--d:1.4s" id="nx">${t<1?'Swap roles':'On we go'}</button></section>`,()=>{(ok?burst:hearts)(.5,.3,60);updHud()});
   }
 }
 
 /* ---------- 9. Double or Nothing ---------- */
-async function runFinal(){
+async function finalWager(){
   const q=take('final',1)[0],before=S.p.map(p=>p.score);
   const res=(await both(submit=>{
     const p=S.p[ME];
@@ -1599,14 +1735,14 @@ async function runFinal(){
       after(420,()=>pickScreen(ME,`${N(ME)}, wager ${w}. Choose carefully.`,q.q,q.o,a=>{submit(`${w},${a}`);lockedScr('Wager and answer locked')}));
     },true);
   })).map(s=>{const [w,a]=s.split(',').map(Number);return {w,a,ok:+a===q.a}});
-  res.forEach((r,i)=>{if(r.w)award(i,r.ok?r.w:-r.w,2600)});
+  res.forEach((r,i)=>{if(r.w)award(i,r.ok?r.w:(soulOn()?0:-r.w),2600,true)});
   if(!RES.has(SEQ+1)){
     stage(`<section style="margin:auto 0;text-align:center"><p class="eyebrow">The answer is</p><div class="cd" style="font-size:min(30vw,130px)">...</div></section>`);
     await new Promise(r=>after(2200,r));
   }
   await ready(()=>`<section><p class="eyebrow">${esc(q.cat)}</p><h2 class="q sm">${esc(q.q)}</h2>
     <div class="opts">${q.o.map((o,k)=>`<button class="opt ${k===q.a?'right':''} ${res.some(r=>r.a===k&&k!==q.a)?'wrong':''}" disabled><b>${'ABCD'[k]}</b><span>${esc(o)}${res.map((r,i)=>r.a===k?` <i style="color:${i?'var(--b)':'var(--a)'};font-style:normal">\u25CF ${esc(S.p[i].name)}</i>`:'').join('')}</span></button>`).join('')}</div>
-    <div class="duo" style="margin-top:16px">${res.map((r,i)=>`<div class="ans c${i}" style="--d:${.3+i*.6}s"><small>${esc(S.p[i].name)}</small><b>${r.ok?'Right':'Wrong'}, wager ${r.w}</b><p style="margin-top:6px;color:var(--mute)">${r.w?(r.ok?`+${r.w}`:`-${Math.min(r.w,before[i])}`):'Played it safe'}</p></div>`).join('')}</div>
+    <div class="duo" style="margin-top:16px">${res.map((r,i)=>`<div class="ans c${i}" style="--d:${.3+i*.6}s"><small>${esc(S.p[i].name)}</small><b>${r.ok?'Right':'Wrong'}, wager ${r.w}</b><p style="margin-top:6px;color:var(--mute)">${r.w?(r.ok?`+${r.w}`:`${soulOn()?'Soul Link, no loss':'-'+Math.min(r.w,before[i])}`):'Played it safe'}</p></div>`).join('')}</div>
     <p class="fact"><b>Fun fact.</b> ${esc(q.f)}</p>
     <button class="btn lg" id="nx">Show me the results</button></section>`,()=>{if(res.some(r=>r.ok))burst(.5,.3,90)});
 }
@@ -1622,6 +1758,48 @@ async function runEncore(){
   }
 }
 
+/* ---------- 9. Grand Finale: three beats ---------- */
+const fmtN=v=>Number.isInteger(v)?String(v):String(Math.round(v*100)/100);
+function beatCard(n,title,text){
+  return ready(()=>`<section style="margin:auto 0;text-align:center"><p class="eyebrow">Grand Finale · Beat ${n} of 3</p><h1 class="title" style="font-size:clamp(30px,8vw,48px)">${title}</h1><p class="lede">${text}</p><button class="btn lg" id="nx">Go</button></section>`);
+}
+async function beatClosest(){
+  const q=take('num',1)[0];
+  await beatCard(1,'Closest Wins','One number question. Type your best guess. Closest takes +4, and within 5 percent earns a bonus.');
+  const res=(await both(submit=>{
+    stage(`<section class="p${ME}"><p class="eyebrow">Closest Wins</p><h2 class="q">${esc(q.q)}</h2><p class="sub">${N(ME)}, type a number${q.u?' ('+esc(q.u)+')':''}.</p>
+      <input id="num" type="number" inputmode="decimal" step="any" style="font:800 34px var(--display);padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;width:100%;margin:10px 0">
+      <button class="btn lg" id="go">Lock it in</button></section>`,'p'+ME);
+    qs('#go').onclick=()=>{const v=parseFloat(qs('#num').value);if(isNaN(v))return;submit(String(v));lockedScr()};
+  })).map(Number);
+  const err=res.map(v=>Math.abs(v-q.a)/Math.max(1,Math.abs(q.a)));
+  const w=Math.abs(err[0]-err[1])<1e-9?-1:(err[0]<err[1]?0:1);
+  const pts=[0,0];
+  if(w<0){pts[0]=pts[1]=2}else{pts[w]=4+(err[w]<=.05?2:0)}
+  pts.forEach((p,i)=>{if(p)award(i,p,2000)});
+  await ready(()=>`<section><p class="eyebrow">Closest Wins</p><h2 class="q sm">${esc(q.q)}</h2>
+    <div class="duo">${res.map((v,i)=>`<div class="ans c${i}" style="--d:${.2+i*.6}s"><small>${esc(S.p[i].name)} said</small><b>${fmtN(v)}</b></div>`).join('')}</div>
+    <div class="verdict late good" style="--d:1.4s"><h3>The answer: ${fmtN(q.a)}${q.u?' '+esc(q.u):''}</h3><p>${w<0?'Dead heat. +2 each.':`${esc(S.p[w].name)} was closer. +${pts[w]}.`} ${esc(q.f)}</p></div>
+    <button class="btn lg late" style="--d:1.8s" id="nx">Next beat</button></section>`,()=>{if(w>=0)burst(.5,.3,60);updHud()});
+}
+async function beatSink(){
+  const q=take('sink',1)[0],pot=4+Math.floor(syncPct()/10);
+  await beatCard(2,'Sync or Sink',`A team bet. Pot: <b>${pot} points each</b>, built from your sync. Pick the same answer and you both bank it. Miss, and it sinks.`);
+  const res=(await both(submit=>pickScreen(ME,`Sync or Sink · pot ${pot}. Pick what you think you'll both pick`,q.q,q.o,v=>{submit(v);lockedScr()},dimChip(q.d)))).map(Number);
+  const m=res[0]===res[1]; addSync(q.d,m?1:0);
+  if(m){award(0,pot,2000,true);award(1,pot,2000,true)}
+  await ready(()=>`<section><div class="qtop">${dimChip(q.d)}<span class="chip dim">Sync or Sink</span></div><h2 class="q sm">${esc(q.q)}</h2>
+    <div class="duo">${res.map((v,i)=>`<div class="ans c${i}" style="--d:${.2+i*.6}s"><small>${esc(S.p[i].name)}</small><b>${esc(q.o[v])}</b></div>`).join('')}</div>
+    <div class="verdict late ${m?'good':''}" style="--d:1.4s"><h3>${m?`Synced. +${pot} each`:'Sunk'}</h3><p>${m?pick(MELD_YES):'The pot goes down with the ship. Argue about it over a snack.'}</p></div>
+    <button class="btn lg late" style="--d:1.8s" id="nx">Last beat</button></section>`,()=>{if(m){hearts();burst(.5,.3,80)}updHud()});
+}
+async function runFinal(){
+  await beatClosest();
+  await beatSink();
+  await beatCard(3,'Double or Nothing',soulOn()?'Wager what you dare. Soul Link is active: a wrong wager costs you nothing.':'Wager what you dare, then answer in secret. Right wins it. Wrong loses it.');
+  await finalWager();
+}
+
 /* ---------- finale ---------- */
 function leader(key,min=1){const [x,y]=S.p.map(p=>p.st[key]);if(x===y||Math.max(x,y)<min)return null;return x>y?0:1}
 function buildAwards(){
@@ -1632,7 +1810,7 @@ function buildAwards(){
   w=leader('hearts',3); if(w!==null)add(w,'Smooth Operator',`${S.p[w].st.hearts} hearts earned from dares and truths.`);
   w=leader('rf',4); if(w!==null)add(w,'Fastest Mouth',`${S.p[w].st.rf} rapid-fire answers. Breathe sometimes.`);
   w=leader('fool',1); if(w!==null)add(w,'Poker Face',`Fooled their partner ${S.p[w].st.fool} time${S.p[w].st.fool>1?'s':''}. Suspiciously good.`);
-  w=leader('spot',1); if(w!==null)add(w,'Human Lie Detector',`Caught the lie ${S.p[w].st.spot} time${S.p[w].st.spot>1?'s':''}. Never lie to this one.`);
+  w=leader('spot',1); if(w!==null)add(w,'Odd One Spotter',`Spotted the odd one out ${S.p[w].st.spot} time${S.p[w].st.spot>1?'s':''}. Never lie to this one.`);
   const b0=S.p[0].best,b1=S.p[1].best; if(Math.max(b0,b1)>=3&&b0!==b1){w=b0>b1?0:1;add(w,'On Fire',`A streak of ${S.p[w].best} correct answers in a row.`)}
   if(S.accused[0]+S.accused[1]>=4&&S.accused[0]!==S.accused[1]){w=S.accused[0]>S.accused[1]?0:1;add(w,'Public Enemy No. 1',`Pointed at ${S.accused[w]} times in Point Fingers. By both of you.`)}
   const av=i=>S.p[i].st.tc?S.p[i].st.tms/S.p[i].st.tc:null;
@@ -1669,6 +1847,8 @@ function finale(){
       Object.assign(B,{xp:xp1,games:(prev.games||0)+1,best:Math.max(best,pct),cur,lastSeed:S.cfg.seed,ds:S.cfg.ds}); bondSave(B);
     }
   }
+  const kn=[0,1].map(i=>S.kn[i].total?Math.round(rate(i)*100):null);
+  const knowTxt=kn[0]!==null&&kn[1]!==null?`<p><b>Who reads whom:</b> ${esc(a.name)} reads ${esc(b.name)} ${kn[0]}% of the time. ${esc(b.name)} reads ${esc(a.name)} ${kn[1]}%.${S.sense>=0?` ${esc(S.p[S.sense].name)} held the Sixth Sense buff.`:''}</p>`:'';
   const strong=rep.length?rep.reduce((x,y)=>y.p>x.p?y:x):null, weak=rep.length>1?rep.reduce((x,y)=>y.p<x.p?y:x):null;
   const talk=weak?DIMTALK[weak.k][S.cfg.seed%3]:null;
   const nextLvl=LEVELS[l1+1], base=LEVELS[l1][0], frac=nextLvl?(xp1-base)/(nextLvl[0]-base):1;
@@ -1685,7 +1865,7 @@ function finale(){
 
     ${rep.length?`<h2 class="sec late" style="--d:1.8s">How you match, area by area</h2>
     <div class="dims late" style="--d:1.9s">${rep.map((r,i)=>`<div class="dimrow"><span>${DIMS[r.k]}</span><div class="dbar"><i style="--w:${r.p}%;--d:${2+i*.15}s"></i></div><b>${r.p}%</b></div><p class="dl">${DIMLINES[r.k][r.p<40?0:r.p<70?1:2]}</p>`).join('')}</div>
-    ${strong&&weak&&strong.k!==weak.k?`<div class="read late" style="--d:2.4s"><p><b>Strongest bond:</b> ${DIMS[strong.k]} (${strong.p}%).</p><p><b>Worth a conversation:</b> ${DIMS[weak.k]} (${weak.p}%). ${esc(talk)}</p></div>`:''}`:''}
+    ${strong&&weak&&strong.k!==weak.k?`<div class="read late" style="--d:2.4s">${knowTxt}<p><b>Strongest bond:</b> ${DIMS[strong.k]} (${strong.p}%).</p><p><b>Worth a conversation:</b> ${DIMS[weak.k]} (${weak.p}%). ${esc(talk)}</p></div>`:''}`:''}
 
     ${S.mis.length?`<h2 class="sec late" style="--d:2.6s">Talk about these over chai</h2><ul class="verd late" style="--d:2.7s">${S.mis.slice(0,4).map(m=>`<li><b>${esc(m.q)}</b><br>${esc(S.p[0].name)}: ${esc(m.a[0])}. ${esc(S.p[1].name)}: ${esc(m.a[1])}.</li>`).join('')}</ul>`:''}
 
