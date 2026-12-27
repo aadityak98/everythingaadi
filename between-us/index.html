@@ -1003,6 +1003,131 @@ const NUM=[
 ["How many degrees Celsius is the average body temperature?",37,"°C","98.6 °F, give or take."],
 ["How many times does the average person blink per minute? (roughly)",15,"","Less when staring at a screen."]
 ];
+// Heat levels: 0 sweet (wholesome), 1 flirty (chemistry, teasing), 2 spicy (adults only, frank and intimate).
+// Existing banks are level 0. Entries below carry their level explicitly.
+DARES.forEach(d=>{if(d.l===2)d.l=1});
+const MELDH=[
+["r","Best place for a first kiss:",["Under the rain","On a rooftop at night","In a quiet corner at a party","In a car after a long drive"],0,1],
+["r","Which is most attractive in a partner?",["A great smile","Confidence","Humour","Being kind to waiters"],0,1],
+["r","Best way to be woken up:",["A kiss on the forehead","Breakfast in bed","Soft music","A long, slow hug"],0,1],
+["r","Which would make your heart skip?",["A surprise visit","A late-night call","A love letter","A song dedicated to you"],0,1],
+["r","The outfit on a partner you find irresistible:",["A well-fitted shirt or kurta","Casual tee and jeans","Something traditional and elegant","A hoodie you can steal"],0,1],
+["r","A cuddle on the sofa usually ends with:",["Both of us asleep","A debate over the remote","More kissing","A snack run"],0,1],
+["r","Your flirting style:",["Teasing","Compliments","Eye contact","Memes at midnight"],0,1],
+["r","The flirty text you would send:",["'Thinking of you.'","'Come over. Bring snacks.'","A suggestive emoji","A photo with a caption"],0,1],
+["r","On a midnight call you would most likely:",["Talk until we fall asleep","Share music","Whisper secrets","Watch a film in sync"],0,1],
+["r","The best kind of pet name:",["Something sweet","Something silly","Something filmy","A secret only we know"],0,1],
+["r","How comfortable are you with public displays of affection?",null,1,1],
+["r","How much do you enjoy being teased by your partner?",null,1,1],
+["r","How much do you enjoy dressing up to impress your partner?",null,1,1],
+["r","Most romantic destination on earth:",["Paris","Kashmir","A beach in Goa","Venice"],0,1],
+["r","Where do you most like to be kissed?",["Neck","Lips","Forehead","Collarbone"],0,2],
+["r","What is hotter?",["Whispering in the ear","Eye contact across a room","A confident touch","A well-timed compliment"],0,2],
+["r","The ideal time for intimacy:",["Slow mornings","Lazy afternoons","Late evenings","Midnight, no alarms"],0,2],
+["r","Planned or spontaneous?",["Totally spontaneous","A planned evening","A surprise built up over days","Depends on the mood"],0,2],
+["r","Lights:",["Dim","Off","On","Candles"],0,2],
+["r","Soundtrack for a very good night in:",["Slow R&B","Arijit Singh","Old Hindi classics","No music at all"],0,2],
+["r","How adventurous are you in the bedroom?",null,1,2],
+["r","How up for a flirty late-night video call are you?",null,1,2],
+["r","How much do you enjoy being teased in public, secretly?",null,1,2],
+["r","What do you want more of?",["Spontaneity","Slow, intentional time together","Playfulness","Surprises"],0,2],
+["r","Which would you rather receive?",["A suggestive text at work","A voice note that makes you blush","A teasing photo","A handwritten note with a promise"],0,2],
+["r","Cuddling position:",["Spooning","Head on chest","Legs tangled","Back to back, touching"],0,2],
+["r","Best setting for a night in:",["Candles and music","City lights and silence","A rainy window","A hotel room with room service"],0,2],
+["r","What makes your pulse race fastest?",["Being pulled closer","A slow kiss on the neck","A hand at the small of the back","A look that says everything"],0,2]
+];
+const GUESSH=[
+["k","What do I find most attractive in a partner?",["Humour","Confidence","Kindness","Looks"],1],
+["k","Which compliment do I love most?",["You are funny","You look great","You are smart","You are a good person"],1],
+["k","My ideal first-date vibe:",["Coffee","Dinner","A long walk","Something adventurous"],1],
+["k","My love language:",["Words","Quality time","Touch","Gifts","Acts of service"],1],
+["k","My first impression of you was:",["Cute","Intriguing","Funny","Intimidating"],1],
+["k","The most flirty thing I do:",["Tease","Stare","Text late at night","Compliment loudly"],1],
+["k","I get butterflies when you:",["Hold my hand","Say my name softly","Surprise me","Look at me across a crowd"],1],
+["k","My go-to flirt move:",["A wink","A joke","A compliment","A lingering look"],1],
+["k","Where do I most like to be kissed?",["Lips","Neck","Cheek","Forehead"],2],
+["k","My guilty romantic fantasy:",["A secret weekend away","Being surprised at the door","A candlelit night in","A night out that ends early"],2],
+["k","My favourite time for intimacy:",["Morning","Afternoon","Evening","Late night"],2],
+["k","What turns me on most?",["Eye contact","Whispers","Slow kisses","Confidence"],2],
+["k","My ideal pace:",["Slow and teasing","Playful","Intense","Depends on the mood"],2],
+["k","How do I feel about being teased?",["Love it","Only when in the mood","Secretly enjoy it","Depends who"],2],
+["k","What do I wear to feel most attractive?",["Something fitted","Something traditional","Something casual","Something I stole from you"],2],
+["k","What would I rather have on a night in?",["A planned evening","A spontaneous surprise","A slow build over days","Whatever happens"],2]
+];
+const ODDH=[
+["r","Things you might do to impress someone you like:",["Cook for them","Plan a playlist","Dress up","Quote poetry","Send a late-night text","Show up with chai"],1],
+["r","Things that make you blush:",["A compliment","Being stared at","Being called cute","Hand holding","A surprise kiss on the cheek","A pet name in public"],1],
+["r","Flirting habits you might have:",["Teasing","Winking","Long eye contact","Touching an arm while laughing","Sending reels","Voice notes"],1],
+["r","Cute things you have done for a crush:",["Written a note","Changed your plans","Learned their favourite song","Brought snacks","Pretended to bump into them","Stayed up late chatting"],1],
+["r","Things that turn you on:",["Whispers in the ear","Slow kisses","A confident touch","Being teased","Eye contact","Perfume or cologne"],2],
+["r","Things you might do on a very good night in:",["Light candles","Pick a playlist","Take a long shower","Dress up just to undress","Order dessert","Switch the phones off"],2],
+["r","Places you could imagine being intimate:",["A hotel room","A beach villa","A quiet cabin","Under the stars","A rainy-day bedroom","A balcony at night"],2],
+["r","Things you have fantasised about:",["A surprise getaway","A slow dance at home","Being kissed in the rain","A night with no interruptions","A roleplay evening","A letter full of promises"],2]
+];
+const ENCH=[
+["r","Best way to say 'I want you':",["A long look","A text","A touch","A note"],1],
+["r","Our best kiss would be:",["In the rain","At a railway station","On a balcony","At the end of a dance"],1],
+["r","A flirty gift would be:",["A perfume","A handwritten letter","Matching sleepwear","A playlist"],1],
+["r","Best flirty game for us:",["Truth or dare","Never have I ever","Twenty questions, spicy edition","The whisper challenge"],1],
+["r","A date that ends in a kiss starts with:",["Coffee","A film","A walk","A dinner"],1],
+["r","Most tempting place for a stolen moment:",["A balcony","A car","A hotel corridor","A quiet beach"],2],
+["r","What makes a night unforgettable?",["Slow dancing","A massage","A long, slow kiss","A surprise outfit"],2],
+["r","Best way to start the evening:",["A teasing text","A long bath","Candles and music","Dinner for two"],2],
+["r","The most attractive thing to wear to bed:",["A soft T-shirt","Silk","A shirt that smells like them","Honestly, nothing"],2],
+["r","A real turn-on is:",["Confidence","Attention to detail","Playfulness","Patience"],2]
+];
+const RAPIDH=[
+["Romantic things",1],["Flirty pickup lines",1],["Romantic songs",1],["Ways to say I love you",1],["Date ideas",1],["Filmy romantic dialogues",1],
+["Things that are sexy in a partner",2],["Sexy songs",2],["Reasons to stay in bed all day",2],["Places to steal a kiss",2],["Ways to say 'I want you'",2],["Words to describe a perfect night in",2]
+];
+const DRAWH=[
+["Romantic dinner",1],["Rose",1],["Love letter",1],["Slow dance",1],["First kiss",1],["Candlelight",1],["Honeymoon",1],["Wedding night",1],
+["Massage",2],["Bubble bath",2],["Silk sheets",2],["Hotel bed",2],["Strawberries and chocolate",2],["Red lipstick",2],["Do not disturb",2],["Whipped cream",2]
+];
+const HOTH=[
+{t:"flirt with a stranger by accident",d:"r",l:1},{t:"send a late-night text",d:"r",l:1},{t:"fall in love first",d:"r",l:1},{t:"write a love letter",d:"r",l:1},{t:"blush at a compliment",d:"h",l:1},
+{t:"plan a surprise date",d:"r",l:1},{t:"check out someone attractive",d:"r",l:1},{t:"steal the other's hoodie",d:"l",l:1},{t:"get jealous quietly",d:"r",l:1},{t:"say I love you first",d:"r",l:1},
+{t:"make the first move",d:"r",l:1},{t:"dance in public to impress",d:"h",l:1},{t:"remember every anniversary",d:"r",l:1},{t:"get butterflies from a text",d:"r",l:1},{t:"fall asleep during a date",d:"l",l:1},
+{t:"initiate a kiss in public",d:"r",l:2},{t:"send a risky text at work",d:"r",l:2},{t:"be more adventurous in the bedroom",d:"r",l:2},{t:"be the better kisser",d:"r",l:2},{t:"wear something just to tease the other",d:"r",l:2},
+{t:"get distracted at work thinking of the other",d:"r",l:2},{t:"be shy about a request",d:"r",l:2},{t:"suggest a hotel getaway",d:"r",l:2},{t:"steal glances at the other's arms or lips",d:"r",l:2},{t:"be more romantic in bed",d:"r",l:2},
+{t:"blush when teased about last night",d:"r",l:2},{t:"want the lights on",d:"r",l:2},{t:"suggest trying something new",d:"r",l:2},{t:"cuddle for longer after",d:"r",l:2},{t:"steal the covers",d:"l",l:2}
+];
+const DARESH=[
+{k:"TRUTH",l:1,t:"What was your first thought when you saw me?"},
+{k:"TRUTH",l:1,t:"What do you find irresistible about me?"},
+{k:"TRUTH",l:1,t:"What is the most flirty thing you have ever done for me?"},
+{k:"TRUTH",l:1,t:"What is something I wear that makes you stare?"},
+{k:"TRUTH",l:1,t:"What song makes you think of us, and why?"},
+{k:"DARE",l:1,t:"Blow me a kiss and make it count."},
+{k:"DARE",l:1,t:"Give me your best pickup line, with a straight face."},
+{k:"DARE",l:1,t:"Sing two lines of a romantic song, slowly."},
+{k:"DARE",l:1,t:"Tell me three things you adore about my face."},
+{k:"DARE",l:1,t:"Describe our dream date in 30 seconds."},
+{k:"TRUTH",l:2,t:"What is the sexiest thing I have ever said to you?"},
+{k:"TRUTH",l:2,t:"What is something you want to try with me but have not asked yet?"},
+{k:"TRUTH",l:2,t:"Where do you most like to be kissed?"},
+{k:"TRUTH",l:2,t:"What was the first thing you noticed about me physically?"},
+{k:"TRUTH",l:2,t:"What outfit of mine drives you wild?"},
+{k:"TRUTH",l:2,t:"Describe our best night together in three words."},
+{k:"TRUTH",l:2,t:"What time of day do you find me most attractive?"},
+{k:"TRUTH",l:2,t:"What is the most daring thing you have wanted to do with me?"},
+{k:"TRUTH",l:2,t:"Which of my habits is secretly a turn-on?"},
+{k:"TRUTH",l:2,t:"Walk me through your dream night with me, step by step."},
+{k:"TRUTH",l:2,t:"When did you last think about me and lose your train of thought?"},
+{k:"TRUTH",l:2,t:"What is one thing I do that you wish I did more often?"},
+{k:"DARE",l:2,t:"Whisper something flirty in your slowest, lowest voice."},
+{k:"DARE",l:2,t:"Compliment my body for 20 seconds without repeating yourself."},
+{k:"DARE",l:2,t:"Hold eye contact with the camera for ten seconds without laughing."},
+{k:"DARE",l:2,t:"Tell me what you are wearing and rate it for effect."},
+{k:"DARE",l:2,t:"Narrate a slow kiss like a nature documentary."},
+{k:"DARE",l:2,t:"Describe our next reunion in detail. Tasteful, but make me blush."},
+{k:"DARE",l:2,t:"Do your best seductive walk across the room and back."},
+{k:"DARE",l:2,t:"Show me your best bedroom eyes."},
+{k:"DARE",l:2,t:"Read this like a romance novel: 'He pulled her closer, and the room fell silent.'"},
+{k:"DARE",l:2,t:"Tell me what you miss most about touching me."},
+{k:"DARE",l:2,t:"Tell me where you would take me tonight if I were there, and what happens next."}
+];
+MELD.push(...MELDH);GUESS.push(...GUESSH);ODD.push(...ODDH);ENCORE.push(...ENCH);HOT.push(...HOTH);DARES.push(...DARESH);
 const R={
  meld:{title:"Mind Meld",tag:"Teamwork",lede:"Pick the same answer and you both score. Pick different ones and you owe each other a defence.",rules:["Step 1: pick your own answer, in secret.","Step 2: guess what your partner picked.","Reading them right scores +2, and +3 if you also matched. Matching alone lifts your Sync meter but scores nothing.","Sync unlocks buffs. Watch the meter."],run:runMeld},
  trivia:{title:"Brain Duel",tag:"Head to head",lede:"Real trivia, real stakes. You alternate questions. Miss one and your partner can steal it.",rules:["15 seconds. Answer in under 5 for a speed bonus.","Three correct in a row triggers a streak bonus.","Use your 50/50 or Double before you answer. Double wins twice as much and costs 1 if you miss."],run:runTrivia},
@@ -1015,7 +1140,7 @@ const R={
  encore:{title:"Soulmate Encore",tag:"Unlocked at 70% sync",lede:"You earned this. Three lightning questions, and only an exact match scores.",rules:["Pick in secret, same as Mind Meld.","An exact match is worth +4 each.","It counts toward your sync meter too."],run:runEncore,cta:"Let's go"},
  final:{title:"Grand Finale",tag:"Finale",lede:"Three beats. A number, a team bet, and a wager.",rules:["Closest Wins: nearest number takes the points.","Sync or Sink: match answers to bank a pot built from your sync.","Double or Nothing: wager on one last trivia question."],run:runFinal,cta:"Bring it on"}
 };
-const HEAT=[["Sweet","Warm and wholesome"],["Flirty","Raised eyebrows"],["Spicy","Tasteful, but bring water"]];
+const HEAT=[["Sweet","Wholesome and warm"],["Flirty","Crushes, chemistry and teasing"],["Spicy","Adults only. Frank and intimate"]];
 
 /* ---------- network: lockstep over room presence ---------- */
 // Both devices run the same game code with the same seed. Only player inputs travel between them,
@@ -1127,20 +1252,21 @@ function newGame(cfg){
   seedRng(cfg.seed);
   qs('#hud').hidden=false; buildHud();
 }
+// Each heat level has its own pool. If a pool is thin, the level below tops it up.
+function pool(a){const h=S.heat;let p=a.filter(x=>(x.l||0)===h);if(p.length<14)p=a.filter(x=>(x.l||0)<=h&&(x.l||0)>=h-1);return p}
 function bankRaw(key){
   switch(key){
-    case'meld':return MELD.map(([d,q,o,sc])=>({d,q,o:o||SC,sc:!!sc}));
-    case'guess':return GUESS.map(([d,q,o])=>({d,q,o}));
-    case'encore':return ENCORE.map(([d,q,o])=>({d,q,o}));
+    case'meld':return pool(MELD.map(([d,q,o,sc,l])=>({d,q,o:o||SC,sc:!!sc,l:l||0})));
+    case'guess':return pool(GUESS.map(([d,q,o,l])=>({d,q,o,l:l||0})));
+    case'encore':case'sink':return pool(ENCORE.map(([d,q,o,l])=>({d,q,o,l:l||0})));
+    case'odd':return pool(ODD.map(([d,q,o,l])=>({d,q,o,l:l||0})));
     case'trivia':return TRIVIA_RAW;
     case'final':return FINAL_RAW;
-    case'hot':return HOT.filter(h=>(h.l||0)<=S.heat);
-    case'rapid':return RAPID;
-    case'draw':return DRAW;
-    case'odd':return ODD.map(([d,q,o])=>({d,q,o}));
     case'num':return NUM.map(([q,a,u,f])=>({q,a,u,f}));
-    case'sink':return ENCORE.map(([d,q,o])=>({d,q,o}));
-    case'dare':return DARES.filter(d=>d.l<=S.heat);
+    case'hot':return pool(HOT);
+    case'rapid':return pool(RAPID.map(t=>({t,l:0})).concat(RAPIDH.map(([t,l])=>({t,l})))).map(x=>x.t);
+    case'draw':return pool(DRAW.map(t=>({t,l:0})).concat(DRAWH.map(([t,l])=>({t,l})))).map(x=>x.t);
+    case'dare':return pool(DARES);
   }
 }
 function mkTri(r){const opts=shuf([0,1,2,3]);return {cat:r[0],q:r[1],o:opts.map(i=>r[2+i]),a:opts.indexOf(0),f:r[6]}}
@@ -1149,7 +1275,7 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function prng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function perm(n,seed){const r=prng(seed),a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function take(key,n){
-  const b=bankRaw(key),order=perm(b.length,hash(key+':'+S.cfg.ds)),start=(S.cfg.cur&&S.cfg.cur[key])||0,out=[];
+  const b=bankRaw(key),order=perm(b.length,hash(key+':'+S.cfg.ds+':'+S.heat)),start=(S.cfg.cur&&S.cfg.cur[key])||0,out=[];
   S.used[key]=S.used[key]||0;
   for(let i=0;i<n;i++){const x=b[order[(start+S.used[key])%b.length]];out.push(key==='trivia'||key==='final'?mkTri(x):x);S.used[key]++}
   return out;
