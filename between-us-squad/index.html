@@ -277,6 +277,9 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 .pc{position:relative}.pc .rp{font:800 11px var(--body);color:var(--mute);margin-right:2px}
 .pc.lead{box-shadow:0 0 18px color-mix(in srgb,var(--w) 55%,transparent)}.pc.lead .rp{color:var(--gold)}
 .sd,.bf{opacity:.85}.syncrow{margin-top:6px}
+
+.hm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hm .rc{color:var(--text)}.hm .rc b{letter-spacing:.16em;color:var(--gold)}.hm .gcw{font-variant-numeric:tabular-nums}.hm .gcw b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1346,7 +1349,13 @@ function render(m){
   if(m.fx==='burst')after(500,()=>burst(.5,.3,70));
   if(m.fx==='hearts')after(500,()=>hearts());
 }
-function setHud(h){const e=qs('#hud');if(h==null){e.hidden=true;return}e.hidden=false;e.innerHTML=h}
+let clockBase=0,clockAt=0,clockInt=0;
+function setHud(h){
+  const e=qs('#hud');if(h==null){e.hidden=true;return}e.hidden=false;e.innerHTML=h;
+  const g=qs('#gc');if(g&&g.dataset.el){clockBase=+g.dataset.el;clockAt=performance.now();
+    const tick=()=>{const g2=qs('#gc');if(!g2)return;const t=Math.floor((clockBase+performance.now()-clockAt)/1000);g2.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+    tick();if(!clockInt)clockInt=setInterval(tick,1000)}
+}
 function sendEv(id,a,v){
   if(H)onEv(0,{id,a,v});
   else if(C&&C.conn&&C.conn.open)try{C.conn.send({t:'ev',id,a,v})}catch(e){}
@@ -1396,8 +1405,12 @@ function hostJoin(conn){
     if(d.t==='hello'){
       const tok=String(d.tok||''),name=(String(d.name||'Player').trim()||'Player').slice(0,14);
       let p=H.pl.find(x=>x.tok===tok&&tok);
-      if(p){p.conn=conn;p.on=true;me=p;conn.send({t:'welcome'});
-        if(H.phase==='game'){const i=H.pl.indexOf(p);showScr(i,{html:waitHtml('Welcome back',"You will be part of the next question.")});pushHud()}else broadcastLobby();return}
+      if(!p&&H.phase==='game')p=H.pl.find(x=>!x.on&&x.name.toLowerCase()===name.toLowerCase());
+      if(p){p.tok=tok||p.tok;p.conn=conn;p.on=true;me=p;conn.send({t:'welcome'});
+        if(H.phase==='game'){const i=H.pl.indexOf(p);
+          if(H.wait[i]&&H.cur[i]){sendTo(i,H.cur[i])}
+          else showScr(i,{html:waitHtml('Welcome back',"You are back in. You will join the next question.")});
+          pushHud()}else broadcastLobby();return}
       if(H.phase==='game'){conn.send({t:'full',msg:'This game is already under way. Ask the host to start a fresh room.'});return}
       if(H.pl.length>=5){conn.send({t:'full',msg:'This room already has five players.'});return}
       p={name:uniq(name),tok,conn,on:true,score:0};H.pl.push(p);me=p;conn.send({t:'welcome'});broadcastLobby();return;
@@ -1418,17 +1431,21 @@ function ask(ps,render,o={}){
   return new Promise(resolve=>{
     const res={},a={};let done=false,tm=null;const t0=Date.now();
     const need=()=>ps.filter(i=>!(i in res));
-    const fin=()=>{if(done)return;done=true;clearTimeout(tm);H.asks.delete(a);need().forEach(i=>{res[i]=null});ps.forEach(i=>{delete H.wait[i]});resolve(res)};
+    const fin=()=>{if(done)return;done=true;clearTimeout(tm);Object.values(a.pend||{}).forEach(clearTimeout);H.asks.delete(a);need().forEach(i=>{res[i]=null});ps.forEach(i=>{delete H.wait[i]});resolve(res)};
     const upd=()=>{
       if(done)return;
       const n=Object.keys(res).filter(i=>res[i]).length;
-      ps.forEach(i=>{if(res[i]){showScr(i,o.keep?render(i,{w:1,n,of:ps.length}):{html:waitHtml('Locked in',`${n} of ${ps.length} done`+(need().length&&need().length<=3?`. Waiting for ${joinNames(need().map(x=>esc(P(x).name)))}`:''))})}});
+      ps.forEach(i=>{if(res[i]){showScr(i,o.keep?rd(i,{w:1,n,of:ps.length}):{html:waitHtml('Locked in',`${n} of ${ps.length} done`+(need().length&&need().length<=3?`. Waiting for ${joinNames(need().map(x=>esc(P(x).name)))}`:''))})}});
     };
-    a.off=i=>{if(ps.includes(i)&&!(i in res)){res[i]=null;if(!need().length)fin();else upd()}};
+    a.pend={};
+    a.off=i=>{if(ps.includes(i)&&!(i in res)&&!a.pend[i]){a.pend[i]=setTimeout(()=>{delete a.pend[i];if(!P(i).on&&!(i in res)){res[i]=null;if(!need().length)fin();else upd()}},20000)}};
+    const rd=(i,s)=>{const m=render(i,s);
+      if(o.timeout&&!m.tm&&!/id="tbar"/.test(m.html)){const secs=Math.max(1,Math.ceil((o.timeout-(Date.now()-t0))/1000));m.tm=secs;m.html=m.html.replace(/(<section[^>]*>)/,'$1'+timerHtml(secs))}
+      return m};
     H.asks.add(a);
     ps.forEach(i=>{
       if(!P(i).on){res[i]=null;return}
-      showScr(i,render(i,{w:0}));
+      showScr(i,rd(i,{w:0}));
       H.wait[i]=m=>{if(i in res)return;res[i]={v:m.v,a:m.a,ms:Date.now()-t0};delete H.wait[i];
         if(o.first&&m.a===o.first)return fin();
         if(!need().length)fin();else upd()};
@@ -1479,7 +1496,7 @@ function hudHtml(me){
   const cur=H.plan[H.r],ci=cur?actIdx(cur):H.acts.length;
   const acts=H.acts.map((a,i)=>{const ks=a[1].filter(k=>H.plan.includes(k)),done=ks.filter(k=>H.plan.indexOf(k)<H.r).length,f=ks.length?done/ks.length:1;const full=H.r>=H.plan.length||i<ci;return `<div class="act ${i===ci?'cur':''} ${full?'done':''}"><i style="width:${full?100:Math.round(f*100)}%"></i><span>${i===ci?'Act '+(i+1)+' · ':''}${a[0]}</span></div>`}).join('');
   const p=syncPct(),vb=H.syncN?`Match ${matchPct()}% · Know each other ${knowPct()}%`:'';
-  return `<div class="pcs">${pl}</div><div class="hm">Round ${Math.min(H.r+1,H.plan.length)}/${H.plan.length}</div><div class="acts">${acts}</div>
+  return `<div class="pcs">${pl}</div><div class="hm"><span class="rc">Room <b>${esc(H.code.toUpperCase())}</b></span><span>Round ${Math.min(H.r+1,H.plan.length)}/${H.plan.length}</span><span class="gcw">\u23F1 <b id="gc" data-el="${Date.now()-(H.t0||Date.now())}">0:00</b></span></div><div class="acts">${acts}</div>
   <div class="syncrow ${p>=ENCORE_AT?'hot':''}" id="srow"><span class="sl">Sync</span><div class="sbar"><i style="width:${p}%"></i>${[40,60,80].map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%">\u2605</b></div><span id="hl">${p}%</span><span class="chev">\u25BE</span></div>
   <div class="sd">${esc(H.last||'Answer together to fill the meter')} · ${vb}</div>
   <div class="bf">${buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('')}</div>`;
@@ -1784,7 +1801,7 @@ const stageHtml=h=>{clearTimers();const s=qs('#stage');s.innerHTML=h;s.className
 const mkPlayer=(name,tok)=>({name,tok,conn:null,on:true,score:0,kn:{hit:0,total:0},st:{}});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
 const cleanCode=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6);
-const getTok=()=>{try{let t=sessionStorage.getItem('bug_tok'+window.name);if(!t){t=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('bug_tok'+window.name,t)}return t}catch(e){return Math.random().toString(36).slice(2)}};
+const getTok=()=>{try{let t=localStorage.getItem('bug_tok'+window.name);if(!t){t=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('bug_tok'+window.name,t)}return t}catch(e){return Math.random().toString(36).slice(2)}};
 
 function lobbyHtml(i){
   const n=H.pl.filter(p=>p.on).length,host=i===0;
@@ -1824,7 +1841,7 @@ function actBreak(prev,next){
 }
 async function game(){
   const B=loadB();if(!B.ds){B.ds=Math.floor(Math.random()*1e9);saveB(B)}
-  Object.assign(H,{ds:B.ds,cur0:B.cur||{},used:{},dim:{},syncN:0,harm:[],hist:[],actStart:[],verdicts:[],sense:-1,glue:-1,bf:'',last:'',phase:'game',hudOn:true,r:0});
+  Object.assign(H,{t0:Date.now(),ds:B.ds,cur0:B.cur||{},used:{},dim:{},syncN:0,harm:[],hist:[],actStart:[],verdicts:[],sense:-1,glue:-1,bf:'',last:'',phase:'game',hudOn:true,r:0});
   H.pl.forEach(p=>{p.score=0;p.kn={hit:0,total:0};p.st={}});
   const def=ACTDEF[H.len];H.plan=def.flatMap(a=>a[1]);H.acts=def.map(a=>[a[0],a[1].slice()]);
   for(H.r=0;H.r<H.plan.length;H.r++){
@@ -1884,14 +1901,14 @@ async function finale(){
 /* ---------- landing and connecting ---------- */
 function setup(msg){
   let saved={},sess=null;
-  try{saved=JSON.parse(localStorage.getItem('bug_name')||'{}');const s=JSON.parse(sessionStorage.getItem('bug_sess')||'null');if(s&&Date.now()-s.ts<8*3600e3)sess=s}catch(e){}
+  try{saved=JSON.parse(localStorage.getItem('bug_name')||'{}');const s=JSON.parse(localStorage.getItem('bug_sess')||'null');if(s&&Date.now()-s.ts<6*3600e3)sess=s}catch(e){}
   stageHtml(`<section class="hero"><p class="eyebrow">A game for three to five friends, wherever you are.</p><h1><span class="x">Between</span><span class="y">Us</span></h1><p class="lede" style="margin-top:-4px"><b>Squad edition</b></p>
     <p class="lede">Herd minds, hot seats, charades and a live squad sync meter. Everyone plays on their own phone. Keep a group call open for the spoken rounds.</p>
     ${msg?`<p class="fact" style="margin-top:14px">${esc(msg)}</p>`:''}
     <div class="names"><label class="field" style="--who:var(--gold);grid-column:1/-1">Your name<input id="nm" maxlength="14" placeholder="Name" autocomplete="off" value="${esc(saved.name||'')}"></label></div>
     <div class="row" style="margin-top:14px"><button class="btn lg" id="mk" style="margin-top:0">Create a room</button></div>
     <div class="group"><span class="lab">Or join your friends</span><div class="row" style="margin-top:8px"><input id="jc" class="code-in" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters"><button class="btn" id="jn">Join</button></div></div>
-    ${sess?`<div class="group"><button class="btn ghost" id="rj">Rejoin room ${esc(sess.code.toUpperCase())} as ${esc(sess.name)}</button></div>`:''}</section>`);
+    ${sess?`<div class="group"><span class="lab">You were playing</span><button class="btn lg" id="rj" style="margin-top:8px">Rejoin room ${esc(sess.code.toUpperCase())} as ${esc(sess.name)}</button></div>`:''}</section>`);
   const nameVal=()=>{const v=(qs('#nm').value.trim()||'Player').slice(0,14);try{localStorage.setItem('bug_name',JSON.stringify({name:v}))}catch(e){}return v};
   qs('#mk').onclick=()=>startHost(nameVal());
   qs('#jn').onclick=()=>{const c=cleanCode(qs('#jc').value);if(c.length<4){qs('#jc').focus();return}startGuest(nameVal(),c)};
@@ -1931,7 +1948,7 @@ async function startGuest(name,code){
   const ok=await openPeer(()=>null);
   if(!ok)return setup('Could not reach the connection service. Check your internet connection and try again.');
   const tok=getTok();C={conn:null,dead:false,got:false,tries:0};
-  try{sessionStorage.setItem('bug_sess',JSON.stringify({code,name,ts:Date.now()}))}catch(e){}
+  try{localStorage.setItem('bug_sess',JSON.stringify({code,name,ts:Date.now()}))}catch(e){}
   const dial=()=>{
     if(C.dead||!peer||peer.destroyed)return;
     let c;try{c=peer.connect('buss-'+code,{reliable:true})}catch(e){setTimeout(dial,2000);return}
