@@ -1286,7 +1286,7 @@ const ACTDEF={
 const ACTBLURB={"Warm-up":"Easy questions and easy points. Find your rhythm.","The squad":"Bolder rounds. Read each other.","Banter":"Arguments, guesses and odd picks.","Closer":"Stories and kind words. And a little roasting.","Wild cards":"Acting and the hot seat. Embrace the chaos.","Finale":"Your sync decides how big the last bets are."};
 const RT={
  pers:["Hard Sell","Pick your answer. If the squad disagrees, convince them, then vote again.","Hold the winning answer for +2. Each person you convert earns you +1."],
- rapid:["Rapid Fire","30 seconds, one category, and everyone else counts.","Valid answers only, no repeats. The median count is your score. Best round gets +3."],
+ rapid:["Rapid Fire","30 seconds, one category, and everyone else counts.","Valid answers only, no repeats. The speaker scores the highest count from any counter. Best round gets +3."],
  herd:["Hive Mind","Pick what the squad will pick.","Plurality answers score."],
  trivia:["Brain Duel","Everyone answers the same question at once. Fast and right wins.","15 seconds. Right is +2. The fastest right answer gets +1."],
  likely:["Most Likely To","Vote for who fits. No hiding.","Whoever gets the most votes wears the title. Voting with the majority scores +1."],
@@ -1750,10 +1750,10 @@ async function runRapid(){
     });
     await sleep(secs*1000+1200);
     others.forEach(i=>{delete H.wait[i]});
-    const cs=others.map(i=>cnt[i]).sort((a,b)=>a-b),med=cs[Math.floor((cs.length-1)/2)];
+    const med=Math.max(0,...others.map(i=>cnt[i]));
     score[s]=med;stat(s,'rf',med);
     const pts={};pts[s]=award(s,med,true);
-    await reveal(()=>`<section><p class="eyebrow">Rapid Fire · ${esc(cat)}</p><h2 class="q">${NM(s)} scored ${med}.</h2><p class="sub">The counters said ${others.map(i=>`<span style="color:${PC[i]}">${esc(P(i).name)} ${cnt[i]}</span>`).join(', ')}. The middle count is used.</p>${verdict(med>=10?'Frightening':med>=6?'Respectable':med>=3?'A brave attempt':'Tragic',`1 point per valid answer.`,ptChips(pts),.5)}`,{d:1,timeout:30000});
+    await reveal(()=>`<section><p class="eyebrow">Rapid Fire · ${esc(cat)}</p><h2 class="q">${NM(s)} scored ${med}.</h2><p class="sub">The counters said ${others.map(i=>`<span style="color:${PC[i]}">${esc(P(i).name)} ${cnt[i]}</span>`).join(', ')}. The highest count is used, so it never matters who was counting.</p>${verdict(med>=10?'Frightening':med>=6?'Respectable':med>=3?'A brave attempt':'Tragic',`1 point per valid answer.`,ptChips(pts),.5)}`,{d:1,timeout:30000});
   }
   const ks=Object.keys(score).map(Number);
   if(ks.length>1){const mx=Math.max(...ks.map(i=>score[i])),ws=ks.filter(i=>score[i]===mx);
