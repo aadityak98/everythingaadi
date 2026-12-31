@@ -280,6 +280,73 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 
 .hm{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hm .rc{color:var(--text)}.hm .rc b{letter-spacing:.16em;color:var(--gold)}.hm .gcw{font-variant-numeric:tabular-nums}.hm .gcw b{color:var(--text)}
+
+/* ===== Squad v3 theme: vibrant arcade, built for contrast and speed ===== */
+:root{
+  --ink:#0b1030; --ink2:#141c4a; --card:#1c2762; --line:#5b6fe0;
+  --text:#ffffff; --mute:#c3cdff;
+  --a:#ff3d81; --b:#19e3ff; --gold:#ffe03d; --bad:#ff8a3d;
+}
+body{background:#0b1030}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(60vmax 60vmax at 0% 0%,#7a2cff55,transparent 70%),radial-gradient(60vmax 60vmax at 100% 100%,#00c2ff44,transparent 70%),radial-gradient(40vmax 40vmax at 100% 0%,#ff3d8133,transparent 70%)}
+.glow{display:none!important}
+.numeral{display:none}
+#hud{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(#0b1030 80%,#0b103000)}
+/* buttons: solid, high contrast */
+.btn{background:#ffe03d;color:#1a1200;box-shadow:0 5px 0 #b89a00;font-weight:800}
+.btn:active{box-shadow:0 1px 0 #b89a00}
+.btn.ghost{background:#1c2762;color:#fff;box-shadow:inset 0 0 0 2px #8da0ff}
+.btn.ghost:hover{background:#26348a}
+.btn:disabled{opacity:.5}
+.seg button{border:2px solid #5b6fe0;background:#141c4a;color:#fff}
+.seg button small{color:#c3cdff}
+.seg button.on{border-color:#ffe03d;background:#2a37a0;box-shadow:inset 0 0 0 1px #ffe03d}
+.opt{border:2px solid #5b6fe0;background:#16205a;color:#fff}
+.opt b{background:#26348a;color:#fff}
+.opt:hover:not(:disabled){border-color:#ffe03d}
+.opt.sel{background:var(--who,#ffe03d);color:#10122e}
+.opt.sel b{background:#10122e33;color:#10122e}
+.pu{border:2px dashed #ffe03d;color:#ffe03d;background:#141c4a}
+.pu.armed{background:#ffe03d;color:#1a1200}
+.tx,.numin,.field input{border:2px solid #5b6fe0;background:#141c4a;color:#fff}
+.tx::placeholder,.field input::placeholder{color:#9fb0ff}
+.rules li{background:#141c4a;border:1px solid #4a5cc4}
+.rules li::before{background:#ffe03d;color:#1a1200}
+.chip{background:#1c2762;border:1px solid #5b6fe0;color:#fff}
+.chip.dim{color:#c3cdff}
+.chip.gold{background:#ffe03d;color:#1a1200}
+.chip.hot{color:#2b0f02}
+.pc{background:#141c4a;border-width:2px}
+.pc.me{background:#26348a}
+.plc{background:#141c4a}
+.vrow{background:#16205a;border-color:#3b4cb8}
+.vrow.win{background:#2a37a0;border-color:#ffe03d}
+.rk{background:#141c4a}
+.rk.win{background:#2a37a0;box-shadow:0 0 0 2px #ffe03d}
+.fact,.read{background:#141c4a}
+.bfl li{background:#16205a;opacity:.75}
+.sbar,.sync,.dbar,.vbar,.act{background:#2a3694}
+.sbar i,.sync i,.dbar i{background:linear-gradient(90deg,#ff3d81,#ffe03d,#19e3ff)}
+#sheet .sh{background:#141c4a}
+#sheet .x{color:#fff;background:#26348a;border-radius:50%;width:34px;height:34px;right:12px;top:10px}
+.tbar{background:#2a3694}
+.tbar i{transform-origin:0 50%;will-change:transform}
+#toast{background:#ffe03d;color:#1a1200}
+.face{background:#fff6c2;box-shadow:0 8px 0 #b89a00}
+/* cheaper effects */
+.pc.lead{box-shadow:0 0 0 2px #ffe03d}
+.cover .big{text-shadow:none}
+.syncrow.hot .star{text-shadow:none}
+#stage>*{animation-duration:.3s}
+.opt,.btn{transition:transform .12s}
+.bigbtn{background:#ffe03d;color:#1a1200;box-shadow:0 8px 0 #b89a00}
+.bigbtn:active{box-shadow:0 2px 0 #b89a00}
+.count{color:#ffe03d}
+.card{background:repeating-linear-gradient(45deg,#2a37a0,#2a37a0 10px,#222d86 10px,#222d86 20px);border-color:#ffe03d;color:#ffe03d}
+.couple{background:#1c2762;border:2px solid #ffe03d}
+.pod.win{background:#2a37a0;box-shadow:0 0 0 2px #ffe03d}
+.vrow.win,.act.cur{background:#2a37a0}
 </style>
 </head>
 <body>
@@ -1277,7 +1344,7 @@ TOASTP.push(
 // Simple, generic things anyone can act out without props.
 const ACTG=["Brushing teeth","Drinking hot chai","Riding a bike","Driving a car","Cooking","Playing cricket","Dancing","Sleeping","Crying","Laughing","Swimming","Taking a selfie","Talking on the phone","Playing guitar","Sneezing","Feeling cold","Elephant","Monkey","Snake","Dog","Cat","A bird flying","Fishing","Climbing a mountain","Washing clothes","Eating a mango","Opening a gift","Being late","Being surprised","Being angry","Being scared","Combing hair","Hailing an auto","Eating something very spicy","Playing football","Lifting weights","Brushing a horse","Using a computer","Taking a photo","Waiting in a queue"];
 /* ===== Between Us: Squad. Host-run engine for 3 to 5 players over PeerJS. ===== */
-const PC=['#ff6b81','#4de1d0','#ffcc4d','#a78bfa','#7bdc7b'];
+const PC=['#ff3d81','#19e3ff','#ff9f1c','#b35cff','#39ff88'];
 const LET='ABCDEF';
 const HEATG=[["Chill","Friendly and fun"],["Cheeky","Teasing, dating and embarrassing"],["Wild","Adults only. Frank and sexual"]];
 const LENS={short:{n:"Short",d:"6 rounds, about 30 min"},classic:{n:"Classic",d:"9 rounds, about 50 min"},epic:{n:"Epic",d:"12 rounds, about 75 min"}};
@@ -1348,7 +1415,7 @@ function render(m){
   clearTimers();
   const st=qs('#stage'); st.innerHTML=m.html; st.className=m.cls||''; window.scrollTo(0,0);
   curId=m.id;
-  if(m.tm){const t0=performance.now();every(100,()=>{const rem=m.tm-(performance.now()-t0)/1000,tb=qs('#tb'),tn=qs('#tn'),bar=qs('#tbar');if(!tb)return;tb.style.width=Math.max(0,rem/m.tm*100)+'%';tn.textContent=Math.max(0,Math.ceil(rem));if(bar)bar.classList.toggle('low',rem<4)})}
+  if(m.tm){const t0=performance.now(),tb0=qs('#tb');if(tb0){tb0.style.width='100%';tb0.getBoundingClientRect();tb0.style.transition='transform '+m.tm+'s linear';tb0.style.transform='scaleX(0)'}every(500,()=>{const rem=m.tm-(performance.now()-t0)/1000,tn=qs('#tn'),bar=qs('#tbar');if(!tn)return;const c=Math.max(0,Math.ceil(rem));if(tn.textContent!=c)tn.textContent=c;if(bar)bar.classList.toggle('low',rem<4)})}
   if(m.fx==='burst')after(500,()=>burst(.5,.3,70));
   if(m.fx==='hearts')after(500,()=>hearts());
 }
@@ -1981,7 +2048,7 @@ function boot(){wireStage();qs('#stage').addEventListener('click',e=>{const c=e.
 const fx=qs('#fx'),fctx=fx.getContext('2d');let parts=[],raf=0;
 function fsize(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}
 addEventListener('resize',fsize);fsize();
-const COLS=['#ff6b81','#4de1d0','#ffcc4d','#f7f0ff','#b58cff'];
+const COLS=['#ff3d81','#19e3ff','#ffe03d','#ffffff','#b35cff'];
 function spawn(n,x,y,kind){
   n=reduce?Math.round(n/4):n; const d=devicePixelRatio;
   for(let i=0;i<n;i++){
