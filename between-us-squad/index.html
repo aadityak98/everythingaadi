@@ -1273,6 +1273,9 @@ TOASTP.push(
 {t:"Rate {n}'s kissing skills, honestly (guess if you have to).",l:2},{t:"Write the steamy romance novel title starring {n}.",l:2},
 {t:"Write what {n} is like in bed, as a film review.",l:2},{t:"Write the headline of {n}'s worst hookup story.",l:2}
 );
+
+// Simple, generic things anyone can act out without props.
+const ACTG=["Brushing teeth","Drinking hot chai","Riding a bike","Driving a car","Cooking","Playing cricket","Dancing","Sleeping","Crying","Laughing","Swimming","Taking a selfie","Talking on the phone","Playing guitar","Sneezing","Feeling cold","Elephant","Monkey","Snake","Dog","Cat","A bird flying","Fishing","Climbing a mountain","Washing clothes","Eating a mango","Opening a gift","Being late","Being surprised","Being angry","Being scared","Combing hair","Hailing an auto","Eating something very spicy","Playing football","Lifting weights","Brushing a horse","Using a computer","Taking a photo","Waiting in a queue"];
 /* ===== Between Us: Squad. Host-run engine for 3 to 5 players over PeerJS. ===== */
 const PC=['#ff6b81','#4de1d0','#ffcc4d','#a78bfa','#7bdc7b'];
 const LET='ABCDEF';
@@ -1294,7 +1297,7 @@ const RT={
  odd:["Odd One Out","Pick two things that sound like you and one that does not.","The squad guesses the odd one. Spotting it is +3. Each fooled guesser is +1 for you."],
  wyr:["Would You Rather","Pick a side. Defend it.","The majority side gets +1. Brave minority gets +2."],
  toast:["Roast and Toast","Write about your target. Then guess who wrote what.","Right guesses are +2. Your target rates your note in hearts, and that is your score."],
- act:["Act It Out","Silent charades. The squad shouts guesses.","First to tap Got it wins +3 and the actor also gets +3."],
+ act:["Act It Out","Silent charades with simple, everyday things.","Act it with no words. First to tap Got it wins +3 and the actor also gets +3."],
  hot:["Hot Seat","Pick a card. Do it. The squad rates you.","Ratings turn into hearts."],
  encore:["Hive Mind Encore","Unlocked at 70% squad sync.","Three lightning questions. Matching the plurality scores +4."],
  final:["Grand Finale","Three beats: a number, a team bet, a wager.","Closest Wins, Squad Bet, and Double or Nothing."]
@@ -1320,7 +1323,7 @@ function bankRaw(key){
     case'know':return pool(GUESS.map(([d,q,o])=>({d,q,o,l:0})).concat(KNOWG));
     case'odd':return pool(ODD.map(([d,q,o])=>({d,q,o,l:0})).concat(ODDG));
     case'wyr':return pool(WYR.concat(WYRG));
-    case'act':return ACT.filter(x=>x.l===0);
+    case'act':return ACTG.map(t=>({t,l:0}));
     case'toast':return pool(TOASTP);
     case'dare':return pool(DARESG);
     case'num':return NUM.map(([q,a,u,f])=>({q,a,u,f}));
@@ -1429,7 +1432,7 @@ function uniq(name){let n=name,k=2;while(H.pl.some(p=>p.name===n))n=name.slice(0
 /* ask: show a screen to some players and gather their answers. res[i]=null|{v,a,ms} */
 function ask(ps,render,o={}){
   return new Promise(resolve=>{
-    const res={},a={};let done=false,tm=null;const t0=Date.now();
+    const res={},a={};let done=false,tm=null;const t0=Date.now();const T=o.timeout&&!H.tOff?o.timeout:0;
     const need=()=>ps.filter(i=>!(i in res));
     const fin=()=>{if(done)return;done=true;clearTimeout(tm);Object.values(a.pend||{}).forEach(clearTimeout);H.asks.delete(a);need().forEach(i=>{res[i]=null});ps.forEach(i=>{delete H.wait[i]});resolve(res)};
     const upd=()=>{
@@ -1440,25 +1443,27 @@ function ask(ps,render,o={}){
     a.pend={};
     a.off=i=>{if(ps.includes(i)&&!(i in res)&&!a.pend[i]){a.pend[i]=setTimeout(()=>{delete a.pend[i];if(!P(i).on&&!(i in res)){res[i]=null;if(!need().length)fin();else upd()}},20000)}};
     const rd=(i,s)=>{const m=render(i,s);
-      if(o.timeout&&!m.tm&&!/id="tbar"/.test(m.html)){const secs=Math.max(1,Math.ceil((o.timeout-(Date.now()-t0))/1000));m.tm=secs;m.html=m.html.replace(/(<section[^>]*>)/,'$1'+timerHtml(secs))}
+      if(H.tOff){m.tm=0;m.html=m.html.replace(/<div class="tbar"[^>]*>[\s\S]*?<\/div>/,'')}
+      else if(T&&!m.tm&&!/id="tbar"/.test(m.html)){const secs=Math.max(1,Math.ceil((T-(Date.now()-t0))/1000));m.tm=secs;m.html=m.html.replace(/(<section[^>]*>)/,'$1'+timerHtml(secs))}
       return m};
     H.asks.add(a);
     ps.forEach(i=>{
       if(!P(i).on){res[i]=null;return}
       showScr(i,rd(i,{w:0}));
-      H.wait[i]=m=>{if(i in res)return;res[i]={v:m.v,a:m.a,ms:Date.now()-t0};delete H.wait[i];
-        if(o.first&&m.a===o.first)return fin();
+      H.wait[i]=m=>{if(o.alt&&o.alt[m.a]){o.alt[m.a](m,i,a);return}if(i in res)return;res[i]={v:m.v,a:m.a,ms:Date.now()-t0};delete H.wait[i];
+        if(o.first&&(Array.isArray(o.first)?o.first:[o.first]).includes(m.a))return fin();
         if(!need().length)fin();else upd()};
     });
     if(!need().length)return fin();
-    if(o.timeout)tm=setTimeout(fin,o.timeout+1500);
+    a.fin=fin;a.reAll=()=>{ps.forEach(i=>{if(!(i in res)&&P(i).on)showScr(i,rd(i,{w:0}))})};
+    if(T)tm=setTimeout(fin,T+1500);
   });
 }
 const waitHtml=(t,s)=>`<section class="cover"><p class="eyebrow">${t}</p><h2 class="big sm">Hold on.</h2><p class="sub">${s||''}<span class="dots"><i></i><i></i><i></i></span></p></section>`;
 const answers=r=>Object.keys(r).filter(i=>r[i]).map(Number);
 // Everyone taps Continue. Advances when all online players tap or after a timeout.
 function reveal(htmlFn,o={}){
-  return ask(online(),(i,s)=>({html:htmlFn(i)+(s.w?`<p class="sub" style="margin-top:14px">Waiting for the rest (${s.n} of ${s.of})<span class="dots"><i></i><i></i><i></i></span></p>`:`<button class="btn lg late" style="--d:${o.d||1.6}s" data-a="go" data-lock="1">${o.btn||'Next'}</button>`),fx:o.fx||''}),{keep:1,timeout:o.timeout||40000});
+  return ask(online(),(i,s)=>({html:htmlFn(i)+(s.w?`<p class="sub" style="margin-top:14px">Waiting for the rest (${s.n} of ${s.of})<span class="dots"><i></i><i></i><i></i></span></p>${i===0&&H.tOff?`<button class="btn ghost" data-a="force">Move on without them</button>`:''}`:(o.extra?o.extra(i):'')+`<button class="btn lg late" style="--d:${o.d||1.6}s" data-a="go" data-lock="1">${o.btn||'Next'}</button>`),fx:o.fx||''}),{keep:1,timeout:o.timeout||40000,alt:Object.assign({force:(m,i,a)=>a.fin()},o.alt||{})});
 }
 function info(htmlFn,o={}){return reveal(htmlFn,o)}
 
@@ -1679,10 +1684,10 @@ async function runAct(){
     const a=acts[k],word=words[k].t;if(!P(a).on)continue;
     const others=online().filter(i=>i!==a);if(others.length<1)continue;
     await reveal(()=>`<section><p class="eyebrow">Act It Out · ${k+1}/${acts.length}</p><h2 class="q">${NM(a)} acts. Everyone else guesses.</h2><p class="sub">${esc(P(a).name)} sees a secret word and acts it silently. No talking, no mouthing, no pointing at things. Shout guesses on the call and tap Got it when someone has it.</p>`,{btn:'Ready',d:.6,timeout:30000});
-    showScr(a,{html:`<section>${timerHtml(secs)}<p class="eyebrow">${esc(P(a).name)}, act this out silently</p><div class="word">${esc(word)}</div></section>`,tm:secs});
-    const r=await ask(others,()=>({html:`<section><div class="qtop"><span class="chip" style="border-color:${PC[a]}">${esc(P(a).name)} is acting</span></div>${timerHtml(secs)}<p class="eyebrow">Shout guesses. Tap when someone nails it.</p><button class="bigbtn" data-a="got" data-lock="1">Got it</button></section>`,tm:secs}),{first:'got',timeout:secs*1000});
+    showScr(a,{html:`<section>${H.tOff?'':timerHtml(secs)}<p class="eyebrow">${esc(P(a).name)}, act this out silently</p><div class="word">${esc(word)}</div><p class="sub">No talking, no mouthing, no pointing at things.</p></section>`,tm:H.tOff?0:secs});
+    const r=await ask(others,()=>({html:`<section><div class="qtop"><span class="chip" style="border-color:${PC[a]}">${esc(P(a).name)} is acting</span></div>${timerHtml(secs)}<p class="eyebrow">Shout guesses. Tap when someone nails it.</p><button class="bigbtn" data-a="got" data-lock="1">Got it</button>${H.tOff?'<button class="btn ghost" data-a="skip" data-lock="1">Give up on this one</button>':''}</section>`,tm:secs}),{first:['got','skip'],timeout:secs*1000});
     const w=answers(r).find(i=>r[i].a==='got'),pts={};
-    if(w!==undefined){const left=secs-r[w].ms/1000,b=left>=25?1:0;pts[w]=award(w,3+b);pts[a]=award(a,3);stat(w,'act');addSync('t',1)}else addSync('t',0);
+    if(w!==undefined){const left=H.tOff?0:secs-r[w].ms/1000,b=left>=25?1:0;pts[w]=award(w,3+b);pts[a]=award(a,3);stat(w,'act');addSync('t',1)}else addSync('t',0);
     await reveal(()=>`<section><p class="eyebrow">${w!==undefined?'Guessed it':'Time ran out'}</p><h2 class="q">The word was <span style="color:var(--gold)">${esc(word)}</span></h2>${verdict(w!==undefined?`${esc(P(w).name)} got it`:'Nobody got it','Both the guesser and the actor score.',ptChips(pts),.4)}`,{fx:w!==undefined?'burst':''});
   }
 }
@@ -1742,13 +1747,13 @@ async function runRapid(){
     const s=spk[k],cat=cats[k];if(!P(s).on)continue;
     const others=online().filter(i=>i!==s);if(others.length<1)continue;
     await reveal(()=>`<section><p class="eyebrow">Rapid Fire · ${k+1}/${spk.length}</p><div class="cat"><p class="eyebrow">${NM(s)}, your category</p><h2>${esc(cat)}</h2></div><p class="sub">${esc(P(s).name)} says answers out loud for 30 seconds. No repeats, no pausing, no "hang on". Everyone else counts the valid answers on their screen.</p>`,{btn:'Start the clock',d:.4,timeout:30000});
-    const cnt={};others.forEach(i=>{cnt[i]=0});
-    showScr(s,{html:`<section class="p">${timerHtml(secs)}<p class="eyebrow">Your category</p><h2 class="q">${esc(cat)}</h2><p class="sub">Talk. Fast. The others are counting.</p></section>`,tm:secs});
+    const cnt={};others.forEach(i=>{cnt[i]=0});let stopRes;const stopP=new Promise(x=>{stopRes=x});
+    showScr(s,{html:`<section class="p">${H.tOff?'':timerHtml(secs)}<p class="eyebrow">Your category</p><h2 class="q">${esc(cat)}</h2><p class="sub">Talk. Fast. The others are counting.${H.tOff?' No clock: the counters stop the round.':''}</p></section>`,tm:H.tOff?0:secs});
     others.forEach(i=>{
-      showScr(i,{html:`<section><div class="qtop"><span class="chip">${esc(cat)}</span><span class="chip dim">${esc(P(s).name)} talks</span></div>${timerHtml(secs)}<div class="count" id="ct">0</div><button class="bigbtn" data-a="hit" data-inc="#ct">Count it</button><div class="row" style="margin-top:14px"><button class="btn ghost sm" data-a="undo" data-dec="#ct">Undo one</button></div></section>`,tm:secs});
-      H.wait[i]=m=>{if(m.a==='hit')cnt[i]++;else if(m.a==='undo'&&cnt[i]>0)cnt[i]--};
+      showScr(i,{html:`<section><div class="qtop"><span class="chip">${esc(cat)}</span><span class="chip dim">${esc(P(s).name)} talks</span></div>${H.tOff?'':timerHtml(secs)}<div class="count" id="ct">0</div><button class="bigbtn" data-a="hit" data-inc="#ct">Count it</button><div class="row" style="margin-top:14px"><button class="btn ghost sm" data-a="undo" data-dec="#ct">Undo one</button>${H.tOff?'<button class="btn sm" data-a="stop">Stop the round</button>':''}</div></section>`,tm:H.tOff?0:secs});
+      H.wait[i]=m=>{if(m.a==='hit')cnt[i]++;else if(m.a==='undo'&&cnt[i]>0)cnt[i]--;else if(m.a==='stop')stopRes()};
     });
-    await sleep(secs*1000+1200);
+    if(H.tOff)await stopP;else await sleep(secs*1000+1200);
     others.forEach(i=>{delete H.wait[i]});
     const med=Math.max(0,...others.map(i=>cnt[i]));
     score[s]=med;stat(s,'rf',med);
@@ -1810,6 +1815,7 @@ function lobbyHtml(i){
   <p class="sub">${n<3?`Waiting for ${3-n} more player${3-n>1?'s':''}. Three to five can play.`:`${n} players ready.`}</p>
   ${host?`<div class="group"><span class="lab">How wild</span><div class="seg" id="heat">${HEATG.map((h,k)=>`<button data-a="heat" data-v="${k}" class="${k===H.heat?'on':''}">${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
   ${H.heat===2?'<p class="fact">Wild is adults only and sexual in theme. Every card can be passed.</p>':''}<div class="group"><span class="lab">How long</span><div class="seg" id="len">${Object.keys(LENS).map(k=>`<button data-a="len" data-v="${k}" class="${k===H.len?'on':''}">${LENS[k].n}<small>${LENS[k].d}</small></button>`).join('')}</div></div>
+  <div class="group"><button class="btn ghost" data-a="timers">\u23F1 Timers: ${H.timersOff?'Off':'On'} (you can still change it per round)</button></div>
   <button class="btn lg" data-a="start" ${n<3?'disabled':''}>Deal us in</button>`
   :`<p class="lede" style="margin-top:6px">The host sets the mood and length, then deals<span class="dots"><i></i><i></i><i></i></span></p>`}</section>`;
 }
@@ -1818,6 +1824,7 @@ function showLobby(i){
   if(i===0)H.wait[0]=m=>{
     if(m.a==='heat'){H.heat=+m.v;broadcastLobby()}
     else if(m.a==='len'&&LENS[m.v]){H.len=m.v;broadcastLobby()}
+    else if(m.a==='timers'){H.timersOff=!H.timersOff;broadcastLobby()}
     else if(m.a==='start'&&H.pl.filter(p=>p.on).length>=3&&H.lobbyDone){const f=H.lobbyDone;H.lobbyDone=null;f()}
   };
 }
@@ -1828,7 +1835,7 @@ function lobbyLoop(){
 
 function intro(k){
   const ai=actIdx(k),r=RT[k];
-  return info(()=>`<section class="intro"><div class="numeral">${String(H.r+1).padStart(2,'0')}</div><p class="eyebrow">Act ${ai+1} · ${H.acts[ai][0]} · Round ${H.r+1} of ${H.plan.length}</p><h1 class="title">${r[0]}</h1><p class="lede">${r[1]}</p><ul class="rules"><li>${r[2]}</li></ul>`,{btn:'Ready when you are',d:.4,timeout:30000});
+  return info(()=>`<section class="intro"><div class="numeral">${String(H.r+1).padStart(2,'0')}</div><p class="eyebrow">Act ${ai+1} · ${H.acts[ai][0]} · Round ${H.r+1} of ${H.plan.length}</p><h1 class="title">${r[0]}</h1><p class="lede">${r[1]}</p><ul class="rules"><li>${r[2]}</li></ul>`,{btn:'Ready when you are',d:.4,timeout:30000,extra:i=>i===0?`<button class="btn ghost" data-a="tt">\u23F1 Timer for this round: ${H.tOff?'Off':'On'}</button>`:'',alt:{tt:(mm,i,a)=>{H.tOff=!H.tOff;a.reAll()}}});
 }
 function actBreak(prev,next){
   const name=H.acts[prev][0],from=H.actStart[prev]||0,to=syncPct(),dl=to-from,rep=dimReport().sort((a,b)=>b.p-a.p),top=rep[0],low=rep.length>1?rep[rep.length-1]:null,nn=H.acts[next][0];
@@ -1853,7 +1860,7 @@ async function game(){
     }
     const ai=actIdx(k);
     if(H.r===0||ai!==actIdx(H.plan[H.r-1])){if(H.r>0)await actBreak(actIdx(H.plan[H.r-1]),ai);H.actStart[ai]=syncPct()}
-    pushHud();
+    pushHud();H.tOff=!!H.timersOff;
     await intro(k);await RUN[k]();
     H.hist.push({k,p:syncPct()});
   }
