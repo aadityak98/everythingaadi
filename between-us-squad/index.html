@@ -273,6 +273,10 @@ textarea{width:100%;margin-top:12px;border-radius:12px;padding:12px;background:v
 #toast.on{animation:toastin 3.6s both}
 @keyframes toastin{0%{opacity:0;transform:translate(-50%,-12px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-12px)}}
 .opts .opt:last-child:nth-child(odd){grid-column:1/-1}
+
+.pc{position:relative}.pc .rp{font:800 11px var(--body);color:var(--mute);margin-right:2px}
+.pc.lead{box-shadow:0 0 18px color-mix(in srgb,var(--w) 55%,transparent)}.pc.lead .rp{color:var(--gold)}
+.sd,.bf{opacity:.85}.syncrow{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1171,29 +1175,125 @@ const TOASTP=[
 {t:"Write a savage but loving roast of {n}.",l:2},{t:"Write what {n} would say in their worst drunken or sleepy moment.",l:2},
 {t:"Write {n}'s dating profile, brutally honest.",l:2},{t:"Write the epitaph on {n}'s tombstone, funny version.",l:2}
 ];
+// Squad v2 content. Level: 0 chill, 1 cheeky, 2 wild (adults only: frank and sexual themes, always optional).
+const PERS=[
+["l","What is the best breakfast?",["Aloo paratha","Poha","Idli sambar","Bread omelette"],0],
+["l","Best way to travel across India?",["Train","Flight","Road trip","Bike"],0],
+["h","Greatest Bollywood film ever made?",["Sholay","DDLJ","3 Idiots","Lagaan"],0],
+["h","Who is the cricket GOAT?",["Sachin Tendulkar","Virat Kohli","MS Dhoni","Kapil Dev"],0],
+["m","Best use of your first big paycheck:",["Invest it","Travel","Gift your parents","Treat yourself"],0],
+["f","What matters most in a career?",["Money","Passion","Stability","Impact"],0],
+["s","What makes a great friend?",["Always being there","Honesty","Making you laugh","Shared history"],0],
+["l","Best city in India to live in?",["Mumbai","Bangalore","Delhi","Goa"],0],
+["h","Best music for a road trip:",["Old Hindi classics","Punjabi bangers","Indie and lo-fi","English pop"],0],
+["l","Best way to deal with a bad day:",["Sleep","Comfort food","Call a friend","Workout"],0],
+["f","The best age to get married:",["Before 25","25 to 30","30 to 35","Whenever it feels right"],0],
+["s","The biggest friendship red flag:",["Always cancelling","Gossiping","Competing with you","Only calling when they need something"],0],
+["r","The biggest dating red flag:",["Ghosting","Bad texting","Talking only about themselves","Being rude to waiters"],1],
+["r","Best first-date idea:",["Coffee","Dinner","A walk","Something adventurous"],1],
+["r","How soon is too soon to say 'I love you'?",["One month","Three months","Six months","Never too soon"],1],
+["s","Should friends date each other's exes?",["Never","Only after years","Ask permission first","Love is love"],1],
+["r","Is it okay to check your partner's phone?",["Never","Only with consent","If you suspect something","Transparency is healthy"],1],
+["h","The most embarrassing thing to be caught doing:",["Singing alone","Stalking an ex's profile","Talking to yourself","Dancing in the mirror"],1],
+["r","Best flirting move:",["Humour","Eye contact","Compliments","Playing hard to get"],1],
+["f","The biggest dealbreaker in a partner:",["Dishonesty","Laziness","Different values","No ambition"],1],
+["s","Should you tell a friend their partner is cheating?",["Always","Only with proof","Never","Confront the partner first"],1],
+["r","Who pays on a date?",["Whoever invited","Split it","Whoever earns more","Take turns"],1],
+["r","How soon is too soon to sleep with someone?",["First date","Third date","After commitment","After marriage"],2],
+["r","What matters most in bed?",["Chemistry","Communication","Adventure","Stamina"],2],
+["r","The most overrated bedroom thing:",["Lingerie","Rose petals","Role-play","Porn-style moves"],2],
+["r","Best place to be intimate that is not a bedroom:",["Kitchen","Shower","Car","Balcony"],2],
+["r","Is watching adult content okay in a relationship?",["Totally fine","Only together","Only in secret","Never"],2],
+["r","The biggest bedroom turn-off:",["Bad breath","Selfishness","A phone nearby","Awkward silence"],2],
+["r","Best time of day for intimacy:",["Morning","Afternoon","Evening","Midnight"],2],
+["r","Friends with benefits works:",["Never","Sometimes","If the rules are clear","Always, honestly"],2],
+["r","The most attractive feature:",["Eyes","Smile","Arms and shoulders","Hands"],2],
+["r","How many partners is too many to admit on a first date?",["Zero judgment","More than five","More than ten","Never ask"],2]
+].map(([d,q,o,l])=>({d,q,o,l}));
+const KNOWG=[
+["k","What do I want most from the next five years?",["Career growth","Stability","Adventure","A family"],0],
+["k","What do I fear most?",["Failure","Being alone","Losing family","Being ordinary"],0],
+["k","What am I proudest of?",["My work","My family","My independence","My friends"],0],
+["k","What do I do when stressed?",["Go quiet","Overwork","Vent to friends","Sleep or eat"],0],
+["k","My biggest regret would be:",["Words unsaid","Chances not taken","Money wasted","Time lost"],0],
+["k","What drives me most?",["Money","Recognition","Freedom","Love"],0],
+["k","My biggest turn-off:",["Arrogance","Dishonesty","Laziness","Rudeness"],1],
+["k","On a date I would most likely:",["Talk too much","Get shy","Joke constantly","Check my phone"],1],
+["k","My longest relationship lasted:",["Under a year","1 to 2 years","2 to 5 years","More than 5 years"],1],
+["k","I fall for:",["Humour","Looks","Intelligence","Kindness"],1],
+["k","I get jealous when:",["Someone flirts with my partner","A friend ignores me","Someone is more successful","I never get jealous"],1],
+["k","My biggest relationship flaw:",["Overthinking","Avoiding conflict","Being stubborn","Being too independent"],1],
+["k","My texting style:",["Instant replies","Hours later","Voice notes","Memes only"],1],
+["k","My first time was at:",["Under 18","18 to 20","21 to 25","Over 25"],2],
+["k","My favourite place to be kissed:",["Neck","Lips","Ears","Collarbone"],2],
+["k","What turns me on most?",["Confidence","Eye contact","A great voice","Being teased"],2],
+["k","My bedroom confidence is:",["Sky high","Solid","Situational","Still working on it"],2],
+["k","My body count is:",["Under 3","3 to 7","8 to 15","Over 15"],2],
+["k","I have done it in:",["A car","A hotel","Someone else's house","Somewhere public"],2],
+["k","I prefer it:",["Slow and tender","Fast and wild","Playful and teasing","Depends on the mood"],2],
+["k","My kink curiosity level:",["Zero","Curious","Tried a bit","Very experienced"],2]
+].map(([d,q,o,l])=>({d,q,o,l}));
+const ODDG=[
+["r","Things you might do to impress a crush:",["Cook for them","Plan a playlist","Dress up","Quote poetry","Send a late-night text","Show up with chai"],1],
+["r","Things that make you blush:",["A compliment","Being stared at","Being called cute","Hand holding","A kiss on the cheek","A pet name in public"],1],
+["r","Flirting habits you might have:",["Teasing","Winking","Long eye contact","Touching an arm while laughing","Sending reels","Voice notes"],1],
+["r","Things you have done for a crush:",["Written a note","Changed your plans","Learned their favourite song","Brought snacks","Pretended to bump into them","Stayed up late chatting"],1],
+["r","Things that turn you on:",["Whispers in the ear","Slow kisses","A confident touch","Being teased","Eye contact","Perfume or cologne"],2],
+["r","Places you could imagine hooking up:",["A hotel room","A beach villa","A quiet cabin","Under the stars","A car","A friend's guest room"],2],
+["r","Things you have fantasised about:",["A surprise getaway","A slow dance at home","Being kissed in the rain","A night with no interruptions","A roleplay evening","A stranger on a train"],2],
+["r","Things you might have in your bedside drawer:",["A candle","A book you never read","Chargers and wires","Something you would not mention","Earplugs","An old love letter"],2],
+["r","Things you have done on a first date:",["Kissed at the door","Talked for six hours","Left early","Gone home together","Paid for everything","Cried a little"],2]
+].map(([d,q,o,l])=>({d,q,o,l}));
+const RAPIDG=[
+["Flirty pickup lines",1],["Reasons to be jealous",1],["Red flags in dating",1],["Date ideas",1],["Romantic films",1],["Things that make you blush",1],["Celebrity crushes",1],
+["Words for kissing",2],["Sexy songs",2],["Things in a honeymoon suite",2],["Pet names for a partner",2],["Things that are sexy in a person",2],["Places to hook up",2],["Words that describe a great night",2]
+].map(([t,l])=>({t,l}));
+LIKELY.push(...[
+["have the most adventurous bedroom story",2],["sleep with someone on a first date",2],["have a secret hookup in this group's past",2],["send a risky photo by mistake",2],["have a very specific kink",2],
+["be the loudest in bed",2],["have a walk of shame story",2],["hook up with an ex again",2],["fall for a friend's partner",2],["be the best kisser in the room",2],["skip the underwear on a night out",2],["have a friends-with-benefits situation going on",2]
+].map(([t,l])=>({t,l})));
+WYRG.push(
+{d:"r",a:"Only have sex in the dark",b:"Only have sex with the lights on",l:2},{d:"r",a:"Never kiss again",b:"Never have sex again",l:2},
+{d:"r",a:"Your parents read your texts",b:"Your partner reads your search history",l:2},{d:"r",a:"A one-night stand with a celebrity",b:"A year with an ordinary soulmate",l:2},
+{d:"r",a:"Be great at kissing, average in bed",b:"Be average at kissing, great in bed",l:2},{d:"r",a:"Sext in public",b:"Sext during a family dinner",l:2},
+{d:"r",a:"Know exactly how your partner rates you",b:"Never know",l:2},{d:"r",a:"Hook up on a first date and regret it",b:"Wait and wonder",l:2}
+);
+DARESG.push(
+{k:"TRUTH",l:2,t:"What is your wildest hookup story? Edit as you wish."},{k:"TRUTH",l:2,t:"What is the most embarrassing thing that has happened in bed?"},
+{k:"TRUTH",l:2,t:"Who here would you kiss, if you had to pick? Pass is allowed."},{k:"TRUTH",l:2,t:"What is your biggest turn-on?"},
+{k:"TRUTH",l:2,t:"What is something you have never told a partner you wanted?"},{k:"TRUTH",l:2,t:"Describe your best kiss ever."},
+{k:"DARE",l:2,t:"Say something seductive, in your best low voice, to the person on your right."},{k:"DARE",l:2,t:"Strike your most seductive pose and hold it for ten seconds."},
+{k:"DARE",l:2,t:"Re-enact your best flirting move on a cushion."},{k:"DARE",l:2,t:"Read the next text on your phone in a very sexy voice."},
+{k:"DARE",l:2,t:"Give a dramatic reading of a romance novel line of the group's choice."},{k:"DARE",l:2,t:"Describe your ideal night in, in exactly three sentences."}
+);
+TOASTP.push(
+{t:"Rate {n}'s kissing skills, honestly (guess if you have to).",l:2},{t:"Write the steamy romance novel title starring {n}.",l:2},
+{t:"Write what {n} is like in bed, as a film review.",l:2},{t:"Write the headline of {n}'s worst hookup story.",l:2}
+);
 /* ===== Between Us: Squad. Host-run engine for 3 to 5 players over PeerJS. ===== */
 const PC=['#ff6b81','#4de1d0','#ffcc4d','#a78bfa','#7bdc7b'];
 const LET='ABCDEF';
-const HEATG=[["Chill","Friendly and fun"],["Cheeky","Teasing and a little embarrassing"],["Wild","Bold dares and brutal roasts"]];
-const LENS={short:{n:"Short",d:"6 rounds, about 25 min"},classic:{n:"Classic",d:"9 rounds, about 40 min"},epic:{n:"Epic",d:"12 rounds, about 60 min"}};
+const HEATG=[["Chill","Friendly and fun"],["Cheeky","Teasing, dating and embarrassing"],["Wild","Adults only. Frank and sexual"]];
+const LENS={short:{n:"Short",d:"6 rounds, about 30 min"},classic:{n:"Classic",d:"9 rounds, about 50 min"},epic:{n:"Epic",d:"12 rounds, about 75 min"}};
 const ACTDEF={
- short:[["Warm-up",['herd','trivia']],["The squad",['likely','know','hot']],["Finale",['final']]],
- classic:[["Warm-up",['herd','trivia','likely']],["Banter",['wyr','know','odd']],["Wild cards",['act','hot']],["Finale",['final']]],
- epic:[["Warm-up",['herd','trivia','likely']],["Banter",['wyr','know','odd']],["Closer",['story','toast']],["Wild cards",['act','hot']],["Finale",['encore','final']]]
+ short:[["Warm-up",['pers','trivia']],["The squad",['likely','rapid','odd']],["Finale",['final']]],
+ classic:[["Warm-up",['pers','trivia','likely']],["Banter",['rapid','know','odd']],["Wild cards",['act','hot']],["Finale",['final']]],
+ epic:[["Warm-up",['pers','trivia','likely']],["Banter",['wyr','rapid','know']],["Closer",['odd','toast']],["Wild cards",['act','hot']],["Finale",['encore','final']]]
 };
 const ACTBLURB={"Warm-up":"Easy questions and easy points. Find your rhythm.","The squad":"Bolder rounds. Read each other.","Banter":"Arguments, guesses and odd picks.","Closer":"Stories and kind words. And a little roasting.","Wild cards":"Acting and the hot seat. Embrace the chaos.","Finale":"Your sync decides how big the last bets are."};
 const RT={
- herd:["Herd Mind","Pick the answer you think most of the squad will pick.","Majority answer scores. Lone rebels score nothing but get bragging rights."],
+ pers:["Hard Sell","Pick your answer. If the squad disagrees, convince them, then vote again.","Hold the winning answer for +2. Each person you convert earns you +1."],
+ rapid:["Rapid Fire","30 seconds, one category, and everyone else counts.","Valid answers only, no repeats. The median count is your score. Best round gets +3."],
+ herd:["Hive Mind","Pick what the squad will pick.","Plurality answers score."],
  trivia:["Brain Duel","Everyone answers the same question at once. Fast and right wins.","15 seconds. Right is +2. The fastest right answer gets +1."],
  likely:["Most Likely To","Vote for who fits. No hiding.","Whoever gets the most votes wears the title. Voting with the majority scores +1."],
  know:["Know Me","One of you answers about yourself. The rest guess.","A correct guess is +2 for the guesser and +1 for the person they know."],
  odd:["Odd One Out","Pick two things that sound like you and one that does not.","The squad guesses the odd one. Spotting it is +3. Each fooled guesser is +1 for you."],
  wyr:["Would You Rather","Pick a side. Defend it.","The majority side gets +1. Brave minority gets +2."],
- story:["Story Time","Build a story, one sentence at a time.","Then vote for the best line that is not yours. +3 per vote."],
- toast:["Roast and Toast","Write about your target. Then guess who wrote what.","Right guesses are +2. Your target rates your note in hearts."],
+ toast:["Roast and Toast","Write about your target. Then guess who wrote what.","Right guesses are +2. Your target rates your note in hearts, and that is your score."],
  act:["Act It Out","Silent charades. The squad shouts guesses.","First to tap Got it wins +3 and the actor also gets +3."],
  hot:["Hot Seat","Pick a card. Do it. The squad rates you.","Ratings turn into hearts."],
- encore:["Hive Mind Encore","Unlocked at 70% squad sync.","Three lightning questions. Plurality answers score +4."],
+ encore:["Hive Mind Encore","Unlocked at 70% squad sync.","Three lightning questions. Matching the plurality scores +4."],
  final:["Grand Finale","Three beats: a number, a team bet, a wager.","Closest Wins, Squad Bet, and Double or Nothing."]
 };
 
@@ -1208,14 +1308,15 @@ function mkTri(r){const o=lshuf([0,1,2,3]);return {cat:r[0],q:r[1],o:o.map(i=>r[
 function bankRaw(key){
   const L=H.heat,pool=a=>{let p=a.filter(x=>(x.l||0)===L);if(p.length<10)p=a.filter(x=>(x.l||0)<=L&&(x.l||0)>=L-1);return p};
   switch(key){
+    case'pers':return pool(PERS);
+    case'rapid':return pool(RAPID.map(t=>({t,l:0})).concat(RAPIDG)).map(x=>x.t);
     case'herd':case'sink':return HERD.map(([d,q,o])=>({d,q,o})).concat(MELD.filter(m=>m[0]!=='r').map(([d,q,o,sc])=>({d,q,o:o||SC,sc:!!sc})));
     case'trivia':return TRIVIA_RAW;
     case'final':return FINAL_RAW;
     case'likely':return pool(LIKELY);
-    case'know':return GUESS.map(([d,q,o])=>({d,q,o}));
-    case'odd':return ODD.map(([d,q,o])=>({d,q,o}));
+    case'know':return pool(GUESS.map(([d,q,o])=>({d,q,o,l:0})).concat(KNOWG));
+    case'odd':return pool(ODD.map(([d,q,o])=>({d,q,o,l:0})).concat(ODDG));
     case'wyr':return pool(WYR.concat(WYRG));
-    case'story':return STORY.filter(x=>x.l===0);
     case'act':return ACT.filter(x=>x.l===0);
     case'toast':return pool(TOASTP);
     case'dare':return pool(DARESG);
@@ -1255,6 +1356,8 @@ function wireStage(){
     const el=e.target.closest('[data-a]'); if(!el||el.disabled)return;
     let v=el.dataset.v;
     if(el.dataset.from){const f=qs(el.dataset.from);v=f?f.value:'';if(el.dataset.need&&!v.trim())return;v=encodeURIComponent(v.trim())}
+    if(el.dataset.inc){const t=qs(el.dataset.inc);if(t)t.textContent=(+t.textContent||0)+1}
+    if(el.dataset.dec){const t=qs(el.dataset.dec);if(t)t.textContent=Math.max(0,(+t.textContent||0)-1)}
     if(el.dataset.lock){qa('[data-a]').forEach(x=>x.disabled=true);el.classList.add('sel')}
     sendEv(curId,el.dataset.a,v);
   });
@@ -1352,26 +1455,32 @@ function senseOf(){
   const ok=H.pl.map((p,i)=>i).filter(i=>P(i).kn.total>=3); if(ok.length<2)return -1;
   const s=ok.slice().sort((a,b)=>rate(b)-rate(a)); return rate(s[0])-rate(s[1])>=.15?s[0]:-1;
 }
-const harmonyOn=()=>H.syncN>=6&&syncPct()>=HBUFF, soulOn=()=>H.syncN>=6&&syncPct()>=SOUL;
-function buffBonus(i){return (harmonyOn()?1:0)+(H.sense===i?1:0)}
-function buffLine(){const b=[];if(harmonyOn())b.push('Harmony: +1 on every big score');if(H.sense>=0)b.push(`${P(H.sense).name}: Sixth Sense, +1 on every big score`);if(soulOn())b.push('Hive Mind: wrong wagers cost nothing');return b}
-function checkBuffs(){H.sense=senseOf();const now=buffLine().join('|');if(now!==H.bf){H.bf=now}pushHud()}
+// Glue: the player who has sided with the squad most. Sync only ever pays out to individuals.
+function glueOf(){
+  const v=H.pl.map(p=>p.st.syn||0),mx=Math.max(...v);if(mx<2||v.filter(x=>x===mx).length>1)return -1;return v.indexOf(mx);
+}
+const harmonyOn=()=>H.syncN>=6&&syncPct()>=HBUFF&&H.glue>=0, soulOn=()=>H.syncN>=6&&syncPct()>=SOUL;
+function buffBonus(i){return (harmonyOn()&&H.glue===i?1:0)+(H.sense===i?1:0)}
+function buffLine(){const b=[];if(harmonyOn())b.push(`${P(H.glue).name}: Glue, +1 on every big score`);if(H.sense>=0)b.push(`${P(H.sense).name}: Sixth Sense, +1 on every big score`);if(soulOn())b.push('Hive Mind: wrong wagers cost nothing');return b}
+function checkBuffs(){H.sense=senseOf();H.glue=glueOf();const now=buffLine().join('|');if(now!==H.bf){H.bf=now}pushHud()}
 function addSync(d,v){const x=H.dim[d]||(H.dim[d]={hit:0,total:0});x.hit+=v;x.total++;H.syncN++;H.last=`${DIMS[d]}: ${v>=.8?'in sync':v>=.4?'close':'scattered'}`;
-  if(H.syncN>=6)[40,60,80].forEach(t=>{if(syncPct()>=t&&!H.harm.includes(t)){H.harm.push(t);H.pl.forEach((p,i)=>award(i,3,true));H.toast=`Harmony bonus. ${t}% in sync, +3 each.`}});
-  checkBuffs()}
+  checkBuffs();
+  if(H.syncN>=6)[40,60,80].forEach(t=>{if(syncPct()>=t&&!H.harm.includes(t)&&H.glue>=0){H.harm.push(t);award(H.glue,3,true);H.last=`Sync jackpot: ${P(H.glue).name} +3`}})}
 function addKnow(i,v){P(i).kn.hit+=v;P(i).kn.total++;addSync('k',v)}
 function award(i,n,raw=false){if(!raw&&n>=2)n+=buffBonus(i);const p=P(i);p.score=Math.max(0,p.score+n);pushHud();return n}
 const stat=(i,k,n=1)=>{P(i).st[k]=(P(i).st[k]||0)+n};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- HUD and sheet ---------- */
 function actIdx(k){return H.acts.findIndex(a=>a[1].includes(k))}
 function hudHtml(me){
-  const pl=H.pl.map((p,i)=>`<div class="pc ${p.on?'':'off'} ${i===me?'me':''}" style="--w:${PC[i]}"><span class="pn">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+  const order=H.pl.map((p,i)=>i).sort((a,b)=>H.pl[b].score-H.pl[a].score||a-b),top=H.pl[order[0]].score;
+  const pl=order.map((i,k)=>{const p=H.pl[i];return `<div class="pc ${p.on?'':'off'} ${i===me?'me':''} ${p.score===top&&top>0?'lead':''}" style="--w:${PC[i]}"><span class="rp">${k+1}</span><span class="pn">${esc(p.name)}</span><b>${p.score}</b></div>`}).join('');
   const cur=H.plan[H.r],ci=cur?actIdx(cur):H.acts.length;
   const acts=H.acts.map((a,i)=>{const ks=a[1].filter(k=>H.plan.includes(k)),done=ks.filter(k=>H.plan.indexOf(k)<H.r).length,f=ks.length?done/ks.length:1;const full=H.r>=H.plan.length||i<ci;return `<div class="act ${i===ci?'cur':''} ${full?'done':''}"><i style="width:${full?100:Math.round(f*100)}%"></i><span>${i===ci?'Act '+(i+1)+' · ':''}${a[0]}</span></div>`}).join('');
   const p=syncPct(),vb=H.syncN?`Match ${matchPct()}% · Know each other ${knowPct()}%`:'';
   return `<div class="pcs">${pl}</div><div class="hm">Round ${Math.min(H.r+1,H.plan.length)}/${H.plan.length}</div><div class="acts">${acts}</div>
-  <div class="syncrow ${p>=ENCORE_AT?'hot':''}" id="srow"><span class="sl">Squad sync</span><div class="sbar"><i style="width:${p}%"></i>${[40,60,80].map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%">\u2605</b></div><span id="hl">${p}%</span><span class="chev">\u25BE</span></div>
+  <div class="syncrow ${p>=ENCORE_AT?'hot':''}" id="srow"><span class="sl">Sync</span><div class="sbar"><i style="width:${p}%"></i>${[40,60,80].map(t=>`<u style="left:${t}%"></u>`).join('')}<b class="star" style="left:${ENCORE_AT}%">\u2605</b></div><span id="hl">${p}%</span><span class="chev">\u25BE</span></div>
   <div class="sd">${esc(H.last||'Answer together to fill the meter')} · ${vb}</div>
   <div class="bf">${buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('')}</div>`;
 }
@@ -1383,12 +1492,12 @@ function spark(w=300,ht=70){
   const e=pts[pts.length-1];
   return `<svg viewBox="0 0 ${w} ${ht}" class="spark">${ticks}<line x1="8" x2="${w-8}" y1="${y(ENCORE_AT)}" y2="${y(ENCORE_AT)}" stroke="#ffd16655" stroke-dasharray="2 4"/><polyline fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((q,i)=>x(i).toFixed(1)+','+y(q.p).toFixed(1)).join(' ')}"/><circle cx="${x(pts.length-1)}" cy="${y(e.p)}" r="4.5" fill="var(--gold)"/></svg>`;
 }
-function nextGoal(){const p=syncPct();if(H.syncN<6)return 'Answer a few more and buffs can start unlocking.';if(p<HBUFF)return `Reach ${HBUFF}% for Harmony (+1 on big scores).`;if(p<SOUL)return `Reach ${SOUL}% for Hive Mind${H.plan.includes('encore')?' and the Encore':''}.`;return `Hold ${SOUL}% to keep Hive Mind.`}
+function nextGoal(){const p=syncPct();if(H.syncN<6)return 'Answer a few more and buffs can start unlocking.';if(p<HBUFF)return `Reach ${HBUFF}% sync to switch on the Glue buff for whoever agrees most.`;if(p<SOUL)return `Reach ${SOUL}% for Hive Mind${H.plan.includes('encore')?' and the Encore':''}.`;return `Hold ${SOUL}% to keep Hive Mind.`}
 function sheetHtml(){
   if(!H||!H.hudOn)return '';
   const rep=dimReport().sort((a,b)=>b.p-a.p),p=syncPct();
   const reads=H.pl.map((q,i)=>q.kn.total?`${esc(q.name)} ${Math.round(rate(i)*100)}%`:null).filter(Boolean);
-  const bufs=[[harmonyOn(),'Harmony',`${HBUFF}% sync: +1 on every big score, everyone`],[H.sense>=0,'Sixth Sense',H.sense>=0?`${P(H.sense).name} reads the squad best: +1 on big scores`:'The best reader, with a clear lead, gets +1 on big scores'],[soulOn(),'Hive Mind',`${SOUL}% sync: wrong wagers cost nothing`]];
+  const bufs=[[harmonyOn(),'Glue',harmonyOn()?`${P(H.glue).name} sides with the squad most: +1 on big scores`:`${HBUFF}% sync, and one player clearly agreeing most, earns them +1 on big scores`],[H.sense>=0,'Sixth Sense',H.sense>=0?`${P(H.sense).name} reads the squad best: +1 on big scores`:'The best reader, with a clear lead, gets +1 on big scores'],[soulOn(),'Hive Mind',`${SOUL}% sync: wrong wagers cost nothing`]];
   return `<p class="eyebrow">Squad sync</p><div class="pct">${p}%</div><div class="mk"><span>Match <b>${matchPct()}%</b></span><span>Know each other <b>${knowPct()}%</b></span></div>
   ${reads.length?`<p class="sub">Mind reading accuracy: ${reads.join(', ')}.</p>`:''}
   <h4>Through the game</h4>${spark()}<h4>By area</h4>${rep.length?rep.map(r=>`<div class="dimrow"><span>${DIMS[r.k]}</span><div class="dbar"><i style="--w:${r.p}%;--d:0s"></i></div><b>${r.p}%</b></div>`).join(''):'<p class="sub">Answer some questions first.</p>'}
@@ -1424,7 +1533,7 @@ async function runHerd(o={}){
     const vals=who.map(i=>vote[i]),pl=plurality(vals),pts={};
     if(who.length>=2){
       addSync(q.d,agree(vals));
-      if(pl.mx>=2)who.forEach(i=>{if(pl.top.includes(vote[i])){pts[i]=award(i,pl.top.length===1?bonus:Math.max(1,bonus>>1));stat(i,'herd')}else if(pl.c[vote[i]]===1)stat(i,'reb')});
+      if(pl.mx>=2)who.forEach(i=>{if(pl.top.includes(vote[i])){pts[i]=award(i,pl.top.length===1?bonus:Math.max(1,bonus>>1));stat(i,'herd');stat(i,'syn')}else if(pl.c[vote[i]]===1)stat(i,'reb')});
     }
     const reb=who.filter(i=>pl.mx>=2&&pl.c[vote[i]]===1);
     await reveal(()=>`<section>${hd(q.d,lab)}<h2 class="q sm">${esc(q.q)}</h2>${voteRows(q.o,vote,pl.mx>=2?pl.top:[])}
@@ -1434,7 +1543,7 @@ async function runHerd(o={}){
 
 /* Brain Duel */
 async function runTrivia(){
-  const tot=H.len==='short'?3:4,list=take('trivia',tot);
+  const tot=H.len==='short'?4:6,list=take('trivia',tot);
   for(let k=0;k<tot;k++){
     const q=list[k],n=k+1;
     const r=await ask(online(),()=>({html:`<section><div class="qtop"><span class="chip">${esc(q.cat)}</span><span class="chip dim">Brain Duel ${n}/${tot}</span></div>${timerHtml(15)}<h2 class="q sm">${esc(q.q)}</h2>${optsHtml(q.o)}</section>`,tm:15}),{timeout:15000});
@@ -1458,7 +1567,7 @@ async function runLikely(){
     const winners=pl.mx>=2||(who.length<=2&&pl.mx>=1)?pl.top:[];
     if(who.length>=2)addSync('s',agree(who.map(i=>vote[i])));
     winners.forEach(w=>{stat(w,'titles');H.verdicts.push({who:w,t:q.t})});
-    who.forEach(i=>{if(winners.includes(vote[i]))pts[i]=award(i,1,true)});
+    who.forEach(i=>{if(winners.includes(vote[i])){pts[i]=award(i,1,true);stat(i,'syn')}});
     await reveal(()=>`<section>${hd('',`Most Likely To ${n}/${tot}`)}<h2 class="q sm">Most likely to ${esc(q.t)}</h2>${voteRows(ps.map(i=>P(i).name),Object.fromEntries(who.map(i=>[i,ps.indexOf(vote[i])])),winners.map(w=>ps.indexOf(w)))}
       ${verdict(winners.length?`${joinNames(winners.map(w=>esc(P(w).name)))} takes the title`:'Nobody can agree',winners.length?'It goes on the permanent record. Voting with the majority is +1.':'A complete scatter. Everyone is suspicious of everyone.',ptChips(pts))}`,{fx:winners.length?'hearts':''});
   }
@@ -1466,7 +1575,7 @@ async function runLikely(){
 
 /* Know Me */
 async function runKnow(){
-  const subs=lshuf(online()).slice(0,H.len==='short'?3:5),list=take('know',subs.length);
+  const subs=lshuf(online()).slice(0,online().length),list=take('know',subs.length);
   for(let k=0;k<subs.length;k++){
     const s=subs[k],q=list[k],n=k+1,lab=`Know Me ${n}/${subs.length}`;
     if(!P(s).on)continue;
@@ -1487,7 +1596,7 @@ async function runKnow(){
 
 /* Odd One Out */
 async function runOdd(){
-  const subs=lshuf(online()).slice(0,2),list=take('odd',2);
+  const subs=lshuf(online()).slice(0,H.len==='short'?3:Math.min(4,online().length)),list=take('odd',subs.length);
   for(let k=0;k<subs.length;k++){
     const s=subs[k],q=list[k],lab=`Odd One Out ${k+1}/${subs.length}`;
     const picks=[],left=q.o.map((o,i)=>i);
@@ -1520,29 +1629,10 @@ async function runWyr(){
     const c=[0,1].map(s=>who.filter(i=>vote[i]===s).length),pts={};
     if(who.length>=2)addSync(q.d,agree(who.map(i=>vote[i])));
     const maj=c[0]===c[1]?-1:(c[0]>c[1]?0:1);
-    who.forEach(i=>{if(maj<0)pts[i]=award(i,1);else if(vote[i]===maj)pts[i]=award(i,1);else{pts[i]=award(i,2);stat(i,'reb')}});
+    who.forEach(i=>{if(maj<0)pts[i]=award(i,1);else if(vote[i]===maj){pts[i]=award(i,1);stat(i,'syn')}else{pts[i]=award(i,2);stat(i,'reb')}});
     await reveal(()=>`<section>${hd(q.d,lab)}<h2 class="q sm">Would you rather...</h2>${voteRows(opts,vote,maj<0?[]:[maj])}
       ${verdict(maj<0?'A perfect split':`${opts[maj]} wins`,maj<0?'Everyone gets +1. Now argue. Loudly.':`The minority gets 20 seconds to convince the rest. Brave minority picks are +2.`,ptChips(pts))}`);
   }
-}
-
-/* Story Time */
-const storyHtml=(o,lines,sup='')=>`<div class="story"><span class="op">${esc(o.t)}</span> ${lines.map(l=>`<span style="color:${PC[l.w]}">${esc(l.t)}${sup&&l.v?' \u2605'.repeat(l.v):''}</span>`).join(' ')}</div>`;
-async function runStory(){
-  const o=take('story',1)[0],ps0=online(),total=Math.max(4,ps0.length),lines=[];
-  for(let k=0;k<total;k++){
-    const on=online();if(on.length<2)break;
-    const w=on[k%on.length];
-    on.filter(i=>i!==w).forEach(i=>showScr(i,{html:`<section><p class="eyebrow">Story Time · line ${k+1}/${total}</p>${storyHtml(o,lines)}<p class="sub">${NM(w)} is writing the next line<span class="dots"><i></i><i></i><i></i></span></p></section>`}));
-    const r=await ask([w],()=>({html:`<section><p class="eyebrow">Story Time · line ${k+1}/${total}</p>${storyHtml(o,lines)}<p class="sub">${esc(P(w).name)}, add the next sentence. Make it good, or at least memorable.</p>${textBox('Write the next line...',140)}</section>`}),{timeout:80000});
-    lines.push({w,t:r[w]?enc(r[w].v):'...and then, quite suddenly, nothing happened.',v:0});
-  }
-  if(lines.length<2)return;
-  const r=await ask(online(),i=>({html:`<section><p class="eyebrow">Story Time · vote</p><h2 class="q sm">Which line was best? Not your own.</h2>${optsIdx(lines.map((l,k)=>[k,l.t]).filter(([k])=>lines[k].w!==i),'sv')}</section>`}),{timeout:50000});
-  const pts={};
-  answers(r).forEach(i=>{const k=+r[i].v;if(lines[k]&&lines[k].w!==i){lines[k].v++;pts[lines[k].w]=(pts[lines[k].w]||0)+3;stat(lines[k].w,'story')}});
-  Object.keys(pts).forEach(i=>{pts[i]=award(+i,pts[i],true)});
-  await reveal(()=>`<section><p class="eyebrow">The full story</p>${storyHtml(o,lines,1)}${verdict('Read it aloud','Stars are votes. +3 per vote. Do it like a bedtime story.',ptChips(pts))}`,{fx:'hearts'});
 }
 
 /* Roast and Toast */
@@ -1551,7 +1641,7 @@ async function runToast(){
   const pr=take('toast',1)[0],tgt={};ps.forEach((p,k)=>{tgt[p]=ps[(k+1)%ps.length]});
   const r=await ask(ps,i=>({html:`<section><p class="eyebrow">Roast and Toast</p><h2 class="q sm">${esc(pr.t.replace('{n}',P(tgt[i]).name))}</h2><p class="sub">It stays anonymous. The squad will guess who wrote it. Be kind, or at least funny.</p>${textBox('Write it here...',200,'Send it')}</section>`}),{timeout:100000});
   const notes=answers(r).map(a=>({a,t:tgt[a],text:enc(r[a].v)})).filter(x=>x.text);
-  for(const nt of lshuf(notes).slice(0,3)){
+  for(const nt of lshuf(notes).slice(0,Math.min(notes.length,H.len==='epic'?5:4))){
     const gs=online().filter(i=>i!==nt.a);if(gs.length<2)continue;
     const rg=await ask(gs,i=>({html:`<section><p class="eyebrow">A note about ${NM(nt.t)}</p><h2 class="q sm">${esc(nt.text)}</h2><p class="sub">Who wrote it?</p>${optsIdx(online().filter(x=>x!==i).map(x=>[x,P(x).name]),'au')}</section>`}),{timeout:45000});
     const who=answers(rg),pts={};
@@ -1587,7 +1677,8 @@ async function runHot(){
     const s=seats[k];if(!P(s).on)continue;
     const cs=cards.slice(k*3,k*3+3);
     seats.length;online().filter(i=>i!==s).forEach(i=>showScr(i,{html:waitHtml('Hot Seat',`${esc(P(s).name)} is choosing a card.`)}));
-    const r=await ask([s],()=>({html:`<section><p class="eyebrow">Hot Seat · ${k+1}/${seats.length}</p><h2 class="q">${esc(P(s).name)}, pick a card.</h2>${optsIdx(cs.map((c,i)=>[i,`Card ${i+1} · ${c.k}`]),'card')}</section>`}),{timeout:40000});
+    const r=await ask([s],()=>({html:`<section><p class="eyebrow">Hot Seat · ${k+1}/${seats.length}</p><h2 class="q">${esc(P(s).name)}, pick a card.</h2>${optsIdx(cs.map((c,i)=>[i,`Card ${i+1} · ${c.k}`]).concat([[9,'Pass (costs 1 point)']]),'card')}</section>`}),{timeout:40000});
+    if(r[s]&&+r[s].v===9){award(s,-1,true);await reveal(()=>`<section><p class="eyebrow">Hot Seat</p><h2 class="q">${NM(s)} passed.</h2><p class="sub">Fair enough. -1 point.</p>`,{d:.3,timeout:20000});continue}
     const c=cs[r[s]?+r[s].v:0];
     await reveal(()=>`<section><p class="eyebrow">Hot Seat · ${c.k}</p><h2 class="q">${NM(s)}, your card:</h2><div class="face"><div class="tag"><span>${c.k}</span><span>${HEATG[H.heat][0].toUpperCase()}</span></div><p>${esc(c.t)}</p></div><p class="sub">Do it properly. Tap Done when you have finished.</p>`,{btn:'Done. Time to rate',d:.4,timeout:90000});
     const others=online().filter(i=>i!==s);
@@ -1596,6 +1687,60 @@ async function runHot(){
     pts[s]=award(s,hs,true);stat(s,'hearts',hs);
     await reveal(()=>`<section><p class="eyebrow">The verdict</p><h2 class="q">${NM(s)} scored ${'\u2665'.repeat(hs)}</h2>${verdict(avg>=2.5?'Legendary':avg>=1.8?'Well done':'A brave attempt',`Average rating ${avg.toFixed(1)} out of 3.`,ptChips(pts),.3)}`,{fx:'hearts'});
   }
+}
+
+/* Hard Sell: pick, argue, vote again */
+async function runPersuade(){
+  const tot=H.len==='short'?3:4,list=take('pers',tot);
+  for(let k=0;k<tot;k++){
+    const q=list[k],n=k+1,lab=`Hard Sell ${n}/${tot}`;
+    const r1=await ask(online(),()=>({html:`<section>${hd(q.d,lab)}<p class="eyebrow">Pick your own answer</p><h2 class="q">${esc(q.q)}</h2>${optsHtml(q.o)}</section>`}),{timeout:50000});
+    const who=answers(r1),v1={};who.forEach(i=>v1[i]=+r1[i].v);
+    if(who.length<2)continue;
+    const pl1=plurality(who.map(i=>v1[i])),uni=new Set(who.map(i=>v1[i])).size===1;
+    addSync(q.d,agree(who.map(i=>v1[i])));
+    if(pl1.mx>=2)who.forEach(i=>{if(pl1.top.includes(v1[i]))stat(i,'syn')});
+    if(uni){
+      const pts={};who.forEach(i=>{pts[i]=award(i,1)});
+      await reveal(()=>`<section>${hd(q.d,lab)}<h2 class="q sm">${esc(q.q)}</h2>${voteRows(q.o,v1,[v1[who[0]]])}${verdict('Unanimous','Nobody to convince. +1 each, and nobody gains on anybody.',ptChips(pts))}`);
+      continue;
+    }
+    await reveal(()=>`<section>${hd(q.d,lab)}<h2 class="q sm">${esc(q.q)}</h2>${voteRows(q.o,v1,pl1.mx>=2?pl1.top:[])}${verdict('A split room','Pitch time. Each of you gets 20 seconds to convince the rest, out loud. Then everyone votes again. Hold the winning answer for +2. Each convert earns the answer holders +1.','',.5)}`,{btn:'Pitches done. Vote again',d:.6,timeout:150000});
+    const r2=await ask(online(),i=>({html:`<section>${hd(q.d,lab)}<p class="eyebrow">Final vote. Stick or switch?</p><h2 class="q sm">${esc(q.q)}</h2>${optsHtml(q.o)}<p class="sub">You picked ${i in v1?esc(q.o[v1[i]]):'nothing'} the first time.</p></section>`}),{timeout:40000});
+    const w2=answers(r2),v2={};w2.forEach(i=>v2[i]=+r2[i].v);
+    const pl2=plurality(w2.map(i=>v2[i])),pts={},conv=[];
+    w2.forEach(i=>{if(pl2.top.includes(v2[i])&&pl2.mx>=2){pts[i]=(pts[i]||0)+award(i,pl2.top.length===1?2:1);if(i in v1&&v1[i]!==v2[i])conv.push(i)}});
+    // converts reward the original holders of the winning answer
+    conv.forEach(c=>{who.filter(h=>v1[h]===v2[c]&&h!==c).forEach(h=>{pts[h]=(pts[h]||0)+award(h,1,true);stat(h,'conv')})});
+    w2.forEach(i=>{if(i in v1&&v1[i]===v2[i]&&pl2.top.includes(v2[i]))stat(i,'hold')});
+    const flips=w2.filter(i=>i in v1&&v1[i]!==v2[i]);
+    await reveal(()=>`<section>${hd(q.d,lab)}<h2 class="q sm">${esc(q.q)}</h2>${voteRows(q.o,v2,pl2.mx>=2?pl2.top:[])}${verdict(pl2.mx>=2?(pl2.top.length===1?`${esc(q.o[pl2.top[0]])} wins`:'A tied verdict'):'Nobody budged',flips.length?`${joinNames(flips.map(i=>esc(P(i).name)))} changed ${flips.length>1?'their minds':'their mind'}.`:'Nobody changed their mind. Stubborn, all of you.',ptChips(pts))}`,{fx:conv.length?'burst':''});
+  }
+}
+
+/* Rapid Fire: the others count */
+async function runRapid(){
+  const ps=online(),spk=lshuf(ps).slice(0,Math.min(3,ps.length)),cats=take('rapid',spk.length),secs=30,score={};
+  for(let k=0;k<spk.length;k++){
+    const s=spk[k],cat=cats[k];if(!P(s).on)continue;
+    const others=online().filter(i=>i!==s);if(others.length<1)continue;
+    await reveal(()=>`<section><p class="eyebrow">Rapid Fire · ${k+1}/${spk.length}</p><div class="cat"><p class="eyebrow">${NM(s)}, your category</p><h2>${esc(cat)}</h2></div><p class="sub">${esc(P(s).name)} says answers out loud for 30 seconds. No repeats, no pausing, no "hang on". Everyone else counts the valid answers on their screen.</p>`,{btn:'Start the clock',d:.4,timeout:30000});
+    const cnt={};others.forEach(i=>{cnt[i]=0});
+    showScr(s,{html:`<section class="p">${timerHtml(secs)}<p class="eyebrow">Your category</p><h2 class="q">${esc(cat)}</h2><p class="sub">Talk. Fast. The others are counting.</p></section>`,tm:secs});
+    others.forEach(i=>{
+      showScr(i,{html:`<section><div class="qtop"><span class="chip">${esc(cat)}</span><span class="chip dim">${esc(P(s).name)} talks</span></div>${timerHtml(secs)}<div class="count" id="ct">0</div><button class="bigbtn" data-a="hit" data-inc="#ct">Count it</button><div class="row" style="margin-top:14px"><button class="btn ghost sm" data-a="undo" data-dec="#ct">Undo one</button></div></section>`,tm:secs});
+      H.wait[i]=m=>{if(m.a==='hit')cnt[i]++;else if(m.a==='undo'&&cnt[i]>0)cnt[i]--};
+    });
+    await sleep(secs*1000+1200);
+    others.forEach(i=>{delete H.wait[i]});
+    const cs=others.map(i=>cnt[i]).sort((a,b)=>a-b),med=cs[Math.floor((cs.length-1)/2)];
+    score[s]=med;stat(s,'rf',med);
+    const pts={};pts[s]=award(s,med,true);
+    await reveal(()=>`<section><p class="eyebrow">Rapid Fire · ${esc(cat)}</p><h2 class="q">${NM(s)} scored ${med}.</h2><p class="sub">The counters said ${others.map(i=>`<span style="color:${PC[i]}">${esc(P(i).name)} ${cnt[i]}</span>`).join(', ')}. The middle count is used.</p>${verdict(med>=10?'Frightening':med>=6?'Respectable':med>=3?'A brave attempt':'Tragic',`1 point per valid answer.`,ptChips(pts),.5)}`,{d:1,timeout:30000});
+  }
+  const ks=Object.keys(score).map(Number);
+  if(ks.length>1){const mx=Math.max(...ks.map(i=>score[i])),ws=ks.filter(i=>score[i]===mx);
+    if(ws.length===1){const p={};p[ws[0]]=award(ws[0],3,true);await reveal(()=>`<section><p class="eyebrow">Rapid Fire</p><h2 class="q">${NM(ws[0])} has the best round.</h2>${verdict('Round winner','+3 bonus.',ptChips(p),.3)}`,{fx:'burst',d:.8,timeout:20000})}}
 }
 
 /* Encore */
@@ -1634,7 +1779,7 @@ async function runFinal(){
   await reveal(()=>`<section><p class="eyebrow">${esc(f.cat)}</p><h2 class="q sm">${esc(f.q)}</h2>${voteRows(f.o,fin,[f.a])}<div class="chips late" style="--d:.8s">${online().map(i=>`<span class="chip" style="border-color:${PC[i]}">${esc(P(i).name)}: ${fin[i]===f.a?'right':'wrong'}, wager ${wg[i]}${wg[i]?` (${p3[i]>0?'+':''}${p3[i]})`:''}</span>`).join('')}</div><p class="fact late" style="--d:1.2s"><b>Fun fact.</b> ${esc(f.f)}</p>`,{btn:'Show me the results',d:1.6,fx:'burst'});
 }
 /* ---------- lobby, loop, finale, setup, networking ---------- */
-const RUN={herd:runHerd,trivia:runTrivia,likely:runLikely,know:runKnow,odd:runOdd,wyr:runWyr,story:runStory,toast:runToast,act:runAct,hot:runHot,encore:runEncore,final:runFinal};
+const RUN={pers:runPersuade,rapid:runRapid,herd:runHerd,trivia:runTrivia,likely:runLikely,know:runKnow,odd:runOdd,wyr:runWyr,toast:runToast,act:runAct,hot:runHot,encore:runEncore,final:runFinal};
 const stageHtml=h=>{clearTimers();const s=qs('#stage');s.innerHTML=h;s.className='';setHud(null);window.scrollTo(0,0)};
 const mkPlayer=(name,tok)=>({name,tok,conn:null,on:true,score:0,kn:{hit:0,total:0},st:{}});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
@@ -1647,7 +1792,7 @@ function lobbyHtml(i){
   <div class="plist">${H.pl.map((p,k)=>`<span class="plc ${p.on?'':'off'}" style="--w:${PC[k]}">${esc(p.name)}${k===0?' · host':''}</span>`).join('')}</div>
   <p class="sub">${n<3?`Waiting for ${3-n} more player${3-n>1?'s':''}. Three to five can play.`:`${n} players ready.`}</p>
   ${host?`<div class="group"><span class="lab">How wild</span><div class="seg" id="heat">${HEATG.map((h,k)=>`<button data-a="heat" data-v="${k}" class="${k===H.heat?'on':''}">${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
-  <div class="group"><span class="lab">How long</span><div class="seg" id="len">${Object.keys(LENS).map(k=>`<button data-a="len" data-v="${k}" class="${k===H.len?'on':''}">${LENS[k].n}<small>${LENS[k].d}</small></button>`).join('')}</div></div>
+  ${H.heat===2?'<p class="fact">Wild is adults only and sexual in theme. Every card can be passed.</p>':''}<div class="group"><span class="lab">How long</span><div class="seg" id="len">${Object.keys(LENS).map(k=>`<button data-a="len" data-v="${k}" class="${k===H.len?'on':''}">${LENS[k].n}<small>${LENS[k].d}</small></button>`).join('')}</div></div>
   <button class="btn lg" data-a="start" ${n<3?'disabled':''}>Deal us in</button>`
   :`<p class="lede" style="margin-top:6px">The host sets the mood and length, then deals<span class="dots"><i></i><i></i><i></i></span></p>`}</section>`;
 }
@@ -1673,13 +1818,13 @@ function actBreak(prev,next){
   const rank=H.pl.map((p,i)=>i).sort((a,b)=>P(b).score-P(a).score);
   return info(()=>`<section class="actbreak"><p class="eyebrow">Act ${prev+1} of ${H.acts.length} complete</p><h1 class="title" style="font-size:clamp(30px,8vw,48px)">${esc(name)}</h1>
     <div class="couple"><small class="eyebrow">Squad sync</small><div class="pct">${to}%</div><p>${dl>0?'+':''}${dl} this act</p></div>${spark()}
-    <p class="sub">${rank.map(i=>`<span style="color:${PC[i]}">${esc(P(i).name)} ${P(i).score}</span>`).join(' · ')}${top?`<br>Strongest area: <b>${DIMS[top.k]}</b> (${top.p}%).`:''}${low&&low.k!==top.k?` Weakest: <b>${DIMS[low.k]}</b> (${low.p}%).`:''}</p>
+    <p class="sub"><b>Leaderboard.</b> ${rank.map((i,k)=>`<span style="color:${PC[i]}">${k+1}. ${esc(P(i).name)} ${P(i).score}</span>`).join(' · ')}${top?`<br>Strongest area: <b>${DIMS[top.k]}</b> (${top.p}%).`:''}${low&&low.k!==top.k?` Weakest: <b>${DIMS[low.k]}</b> (${low.p}%).`:''}</p>
     <div class="chips">${buffLine().map(x=>`<span class="chip gold">${esc(x)}</span>`).join('')}</div><p class="sub"><b>Goal:</b> ${esc(nextGoal())}</p>
     <h2 class="sec">Up next: Act ${next+1}, ${esc(nn)}</h2><p class="sub">${esc(ACTBLURB[nn]||'')}</p>`,{btn:'Continue',d:.6,timeout:45000});
 }
 async function game(){
   const B=loadB();if(!B.ds){B.ds=Math.floor(Math.random()*1e9);saveB(B)}
-  Object.assign(H,{ds:B.ds,cur0:B.cur||{},used:{},dim:{},syncN:0,harm:[],hist:[],actStart:[],verdicts:[],sense:-1,bf:'',last:'',phase:'game',hudOn:true,r:0});
+  Object.assign(H,{ds:B.ds,cur0:B.cur||{},used:{},dim:{},syncN:0,harm:[],hist:[],actStart:[],verdicts:[],sense:-1,glue:-1,bf:'',last:'',phase:'game',hudOn:true,r:0});
   H.pl.forEach(p=>{p.score=0;p.kn={hit:0,total:0};p.st={}});
   const def=ACTDEF[H.len];H.plan=def.flatMap(a=>a[1]);H.acts=def.map(a=>[a[0],a[1].slice()]);
   for(H.r=0;H.r<H.plan.length;H.r++){
@@ -1710,7 +1855,7 @@ function coupleTitle(p){
   return["Strangers With Snacks","Barely a consensus between you. Fascinating."];
 }
 function groupAwards(){
-  const defs=[['tc','Trivia Titan',n=>`${n} trivia answers right.`,2],['fast','Quickest Brain',n=>`Fastest right answer ${n} time${n>1?'s':''}.`,1],['herd','Hive Mind',n=>`Sided with the squad ${n} times.`,2],['reb','Rebel With A Cause',n=>`Stood alone ${n} time${n>1?'s':''}.`,1],['know','Mind Reader',n=>`${n} correct guesses about friends.`,2],['titles','Most Wanted',n=>`Wore ${n} Most Likely To title${n>1?'s':''}.`,1],['story','Storyteller',n=>`${n} votes for their story lines.`,1],['hearts','Heartthrob',n=>`${n} hearts earned.`,3],['act','Charades Champion',n=>`Fastest guess ${n} time${n>1?'s':''}.`,1]];
+  const defs=[['tc','Trivia Titan',n=>`${n} trivia answers right.`,2],['fast','Quickest Brain',n=>`Fastest right answer ${n} time${n>1?'s':''}.`,1],['syn','Squad Glue',n=>`Sided with the squad ${n} times.`,2],['reb','Rebel With A Cause',n=>`Stood alone ${n} time${n>1?'s':''}.`,1],['know','Mind Reader',n=>`${n} correct guesses about friends.`,2],['titles','Most Wanted',n=>`Wore ${n} Most Likely To title${n>1?'s':''}.`,1],['conv','Silver Tongue',n=>`Converted ${n} minds with pure persuasion.`,1],['hold','Stubborn Streak',n=>`Held the winning answer ${n} times.`,2],['rf','Rapid Fire Ace',n=>`${n} valid answers across rapid fire.`,5],['hearts','Heartthrob',n=>`${n} hearts earned.`,3],['act','Charades Champion',n=>`Fastest guess ${n} time${n>1?'s':''}.`,1]];
   const out=H.pl.map(()=>[]);
   defs.forEach(([k,t,f,min])=>{
     const v=H.pl.map(p=>p.st[k]||0),mx=Math.max(...v);if(mx<min||v.filter(x=>x===mx).length>1)return;
@@ -1776,7 +1921,7 @@ async function startHost(name){
   let code='';
   const ok=await openPeer(()=>{code=newCode();return 'buss-'+code});
   if(!ok)return setup('Could not reach the connection service. Check your internet connection and try again.');
-  H={code,pl:[mkPlayer(name,'host')],sid:0,cur:{},wait:{},asks:new Set(),phase:'lobby',heat:0,len:'classic',hudOn:false,r:0,plan:[],acts:[],dim:{},hist:[],harm:[],verdicts:[],used:{},cur0:{},actStart:[],syncN:0,sense:-1,bf:'',last:''};
+  H={code,pl:[mkPlayer(name,'host')],sid:0,cur:{},wait:{},asks:new Set(),phase:'lobby',heat:0,len:'classic',hudOn:false,r:0,plan:[],acts:[],dim:{},hist:[],harm:[],verdicts:[],used:{},cur0:{},actStart:[],syncN:0,sense:-1,glue:-1,bf:'',last:''};
   peer.on('connection',hostJoin);
   for(;;){await lobbyLoop();await game()}
 }
